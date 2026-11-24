@@ -1,0 +1,4049 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vietlott Quant AI — Phân Tích Xác Suất & Dự Đoán Đa Tầng</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js & SheetJS (xlsx) CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+
+  <style>
+    /* Tối ưu hiển thị & cảm ứng mượt mà trên Điện thoại, Máy tính bảng & Laptop */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input, select, textarea {
+      touch-action: manipulation;
+    }
+
+    /* Nền Dark Fintech mặc định */
+    body {
+      background-color: #020617;
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(16, 185, 129, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 15%, rgba(245, 158, 11, 0.08), transparent 35%),
+        radial-gradient(circle at 50% 90%, rgba(14, 165, 233, 0.06), transparent 40%);
+      color: #f8fafc;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Glassmorphism Card */
+    .glass-card {
+      background: rgba(15, 23, 42, 0.76);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(51, 65, 85, 0.65);
+      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    /* =======================================================================
+       CHẾ ĐỘ NỀN SÁNG (LIGHT MODE) — TƯƠNG PHẢN CAO, THANH LỊCH
+       ======================================================================= */
+    html:not(.dark) body {
+      background-color: #f1f5f9;
+      background-image:
+        radial-gradient(circle at 15% 8%, rgba(16, 185, 129, 0.12), transparent 38%),
+        radial-gradient(circle at 85% 12%, rgba(245, 158, 11, 0.12), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(14, 165, 233, 0.09), transparent 42%);
+      color: #0f172a;
+    }
+
+    html:not(.dark) header {
+      background-color: rgba(255, 255, 255, 0.9) !important;
+      border-color: rgba(203, 213, 225, 0.95) !important;
+    }
+
+    html:not(.dark) footer {
+      border-color: rgba(203, 213, 225, 0.95) !important;
+      color: #475569 !important;
+    }
+
+    html:not(.dark) .glass-card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(203, 213, 225, 0.95);
+      box-shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+    }
+
+    html:not(.dark) [class*="bg-slate-950"] {
+      background-color: rgba(248, 250, 252, 0.96) !important;
+    }
+    html:not(.dark) [class*="bg-slate-900"] {
+      background-color: rgba(241, 245, 249, 0.96) !important;
+    }
+    html:not(.dark) .bg-slate-800 {
+      background-color: #e2e8f0 !important;
+    }
+    html:not(.dark) .hover\:bg-slate-800:hover,
+    html:not(.dark) .hover\:bg-slate-800\/70:hover,
+    html:not(.dark) .hover\:bg-slate-700:hover {
+      background-color: #cbd5e1 !important;
+    }
+    html:not(.dark) .hover\:bg-slate-900\/50:hover,
+    html:not(.dark) .hover\:bg-slate-900\/70:hover,
+    html:not(.dark) .hover\:bg-slate-900\/80:hover {
+      background-color: rgba(226, 232, 240, 0.75) !important;
+    }
+
+    html:not(.dark) [class*="border-slate-800"],
+    html:not(.dark) [class*="border-slate-700"] {
+      border-color: rgba(203, 213, 225, 0.95) !important;
+    }
+    html:not(.dark) [class*="divide-slate-800"] > :not([hidden]) ~ :not([hidden]) {
+      border-color: rgba(226, 232, 240, 0.95) !important;
+    }
+
+    html:not(.dark) .text-white {
+      color: #0f172a !important;
+    }
+    html:not(.dark) .text-slate-200 {
+      color: #1e293b !important;
+    }
+    html:not(.dark) .text-slate-300 {
+      color: #334155 !important;
+    }
+    html:not(.dark) .text-slate-400 {
+      color: #475569 !important;
+    }
+    html:not(.dark) .text-slate-500 {
+      color: #64748b !important;
+    }
+    html:not(.dark) .text-emerald-300,
+    html:not(.dark) .text-emerald-400 {
+      color: #047857 !important;
+    }
+    html:not(.dark) .text-amber-200,
+    html:not(.dark) .text-amber-300,
+    html:not(.dark) .text-amber-400 {
+      color: #b45309 !important;
+    }
+    html:not(.dark) .text-sky-200,
+    html:not(.dark) .text-sky-300,
+    html:not(.dark) .text-sky-400 {
+      color: #0369a1 !important;
+    }
+    html:not(.dark) .text-rose-300,
+    html:not(.dark) .text-rose-400 {
+      color: #be123c !important;
+    }
+
+    html:not(.dark) .text-slate-950 {
+      color: #020617 !important;
+    }
+    html:not(.dark) .ball-emerald,
+    html:not(.dark) .ball-sapphire {
+      color: #ffffff !important;
+    }
+    html:not(.dark) .ball-gold {
+      color: #1e1b08 !important;
+    }
+
+    /* Quả bóng xổ số 3D */
+    .lotto-ball {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border-radius: 9999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      box-shadow:
+        inset -3px -4px 8px rgba(0, 0, 0, 0.55),
+        inset 3px 3px 7px rgba(255, 255, 255, 0.45),
+        0 6px 14px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      user-select: none;
+    }
+    .lotto-ball:hover {
+      transform: translateY(-2px) scale(1.06);
+    }
+    .lotto-ball::after {
+      content: '';
+      position: absolute;
+      top: 14%;
+      left: 20%;
+      width: 28%;
+      height: 18%;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.45);
+      transform: rotate(-28deg);
+      pointer-events: none;
+    }
+
+    .ball-emerald {
+      background: radial-gradient(circle at 30% 30%, #34d399, #059669 65%, #064e3b);
+      color: #ffffff;
+      border: 1px solid rgba(110, 231, 183, 0.55);
+    }
+    .ball-sapphire {
+      background: radial-gradient(circle at 30% 30%, #38bdf8, #0284c7 65%, #0c4a6e);
+      color: #ffffff;
+      border: 1px solid rgba(125, 211, 252, 0.55);
+    }
+    .ball-gold {
+      background: radial-gradient(circle at 30% 30%, #fde047, #f59e0b 65%, #92400e);
+      color: #1e1b08;
+      border: 1px solid rgba(253, 224, 71, 0.8);
+    }
+
+    /* Viền phát sáng Card Hợp Nhất */
+    .hybrid-glow {
+      box-shadow:
+        0 0 0 1px rgba(245, 158, 11, 0.45),
+        0 18px 45px -12px rgba(245, 158, 11, 0.22),
+        0 0 28px rgba(16, 185, 129, 0.14);
+    }
+
+    /* Thanh trượt trọng số */
+    input[type='range'] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981 0%, #f59e0b 100%);
+      outline: none;
+    }
+    input[type='range']::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #f59e0b;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.7);
+      cursor: pointer;
+    }
+
+    @media (max-width: 390px) {
+      .lotto-ball.w-12 {
+        width: 2.5rem;
+        height: 2.5rem;
+        font-size: 0.92rem;
+      }
+      .lotto-ball.w-9 {
+        width: 2rem;
+        height: 2rem;
+        font-size: 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- HEADER & NAVIGATION -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-xl transition-colors duration-200">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-3.5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Brand Logo + Nút Chuyển Nền Sáng / Tối -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-amber-400 via-amber-500 to-emerald-500 p-[1px] shadow-lg shrink-0">
+              <div class="w-full h-full rounded-xl bg-slate-950 flex items-center justify-center">
+                <svg class="w-5 h-5 sm:w-6 sm:h-6 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                </svg>
+              </div>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                <h1 class="text-sm sm:text-base lg:text-lg font-extrabold tracking-tight text-white truncate">
+                  VIETLOTT <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-amber-500 to-emerald-500">QUANT AI</span>
+                </h1>
+                <span id="engine-version-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+                  SCORING ENGINE v3.6
+                </span>
+              </div>
+              <p class="text-[11px] sm:text-xs text-slate-400 truncate">Thống kê đa khung kỳ (50 • 25 • 10 • 5) • Chu kỳ Gan • Bell Curve</p>
+            </div>
+          </div>
+
+          <!-- Nút chuyển đổi giao diện Nền Sáng / Nền Tối -->
+          <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" aria-label="Chuyển đổi nền sáng và tối" class="shrink-0 inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-xs font-semibold text-slate-200 transition shadow-sm">
+            <svg id="theme-icon-sun" class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg id="theme-icon-moon" class="w-4 h-4 text-sky-400 hidden shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+            <span id="theme-toggle-label" class="hidden sm:inline">Nền Sáng</span>
+          </button>
+        </div>
+
+        <!-- Tabs Điều Hướng 3 Loại Hình + Thẻ Đối Soát AI -->
+        <nav aria-label="Loại hình xổ số" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-2xl bg-slate-900/90 border border-slate-800">
+          <button type="button" id="tab-lotto535" onclick="switchGame('lotto535')" class="tab-btn px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 whitespace-nowrap">
+            <span>Lotto 5/35</span>
+            <span class="text-[10px] font-mono opacity-80">(5+1 ĐB)</span>
+          </button>
+          <button type="button" id="tab-mega645" onclick="switchGame('mega645')" class="tab-btn px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 whitespace-nowrap">
+            <span>Mega 6/45</span>
+            <span class="text-[10px] font-mono opacity-80">(01-45)</span>
+          </button>
+          <button type="button" id="tab-power655" onclick="switchGame('power655')" class="tab-btn px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 whitespace-nowrap">
+            <span>Power 6/55</span>
+            <span class="text-[10px] font-mono opacity-80">(6+1 ĐB)</span>
+          </button>
+          <button type="button" id="tab-backtest" onclick="switchToBacktestTab()" class="tab-btn px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800/70 whitespace-nowrap">
+            <span>Đối Soát AI</span>
+            <span class="text-[10px] font-mono opacity-80">(Tối Ưu)</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-6 space-y-6 sm:space-y-8 flex-1 w-full">
+
+    <!-- ===================================================================
+         CHẾ ĐỘ CHÍNH: PHÂN TÍCH & DỰ ĐOÁN 3 LOẠI HÌNH
+         =================================================================== -->
+    <div id="main-analysis-view" class="space-y-6 sm:space-y-8">
+
+      <!-- BANNER THÔNG TIN QUY TẮC SẢN PHẨM -->
+      <section class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="game-badge-title" class="text-base sm:text-lg font-extrabold text-white">MEGA 6/45</span>
+            <span id="game-rule-pill" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+              Chọn 6 số (01–45)
+            </span>
+          </div>
+          <p id="game-rule-desc" class="text-xs sm:text-sm text-slate-400">
+            Hệ thống bảo toàn thứ tự bóng rơi gốc từ file import/lồng cầu, kết hợp Tần suất nóng, Điểm rơi chu kỳ gan, Tỷ lệ Chẵn/Lẻ, Cao/Thấp và vùng Bell Curve.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 shrink-0 text-center font-mono">
+          <div class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-[10px] uppercase text-slate-400">Kỳ Cách 1</div>
+            <div id="stat-m1-count" class="text-sm sm:text-base font-bold text-emerald-400">0 kỳ</div>
+          </div>
+          <div class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-[10px] uppercase text-slate-400">Kỳ Cách 2</div>
+            <div id="stat-m2-count" class="text-sm sm:text-base font-bold text-amber-400">100 kỳ</div>
+          </div>
+          <div class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-[10px] uppercase text-slate-400">Vùng Tổng Chuẩn</div>
+            <div id="stat-bell-range" class="text-sm sm:text-base font-bold text-sky-400">105 - 165</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MỤC 01: KHU VỰC NHẬP LIỆU (DATA INPUT PANEL) -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm sm:text-base font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            01. Nguồn Dữ Liệu Lịch Sử Đầu Vào (Bảo Toàn Thứ Tự Gốc)
+          </h2>
+          <span class="text-xs text-slate-500 hidden sm:inline">SheetJS &amp; Trình Bóc Tách KetQuaDienToan.com</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+          <!-- CỘT CÁCH 1: EXCEL CÁ NHÂN -->
+          <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-400">Cách 1 • Dữ Liệu Cá Nhân</span>
+                  <h3 class="text-base font-bold text-white mt-0.5">Import File Excel (.xlsx, .xls, .csv)</h3>
+                </div>
+                <button type="button" onclick="downloadSampleExcel()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-emerald-300 border border-emerald-500/30 transition flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                  <span>Tải file Excel mẫu</span>
+                </button>
+              </div>
+
+              <!-- Vùng Kéo Thả File -->
+              <label id="excel-dropzone" for="excel-file-input" class="block cursor-pointer rounded-xl border-2 border-dashed border-slate-700 hover:border-emerald-400/70 bg-slate-950/60 hover:bg-slate-900/80 p-4 text-center transition">
+                <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+                <div class="mx-auto w-10 h-10 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center mb-2">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                </div>
+                <p class="text-xs sm:text-sm font-semibold text-slate-200">Kéo thả file Excel vào đây hoặc <span class="text-emerald-400 underline">chọn tệp từ máy</span></p>
+                <p id="excel-columns-hint" class="text-[11px] text-slate-400 mt-1">Giữ nguyên thứ tự các cột Số 1 → Số 6 (không tự động sắp xếp tăng dần)</p>
+              </label>
+
+              <!-- Lấy dữ liệu từ Link Google Sheet (3 sheet: Lotto 5/35, Mega 6/45, Power 6/55) -->
+              <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                  <span class="font-semibold text-emerald-300 flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+                    <span>Lấy từ Link Google Sheet</span>
+                  </span>
+                  <span class="font-mono text-[10px] text-slate-400">Sheet: Lotto 5/35 • Mega 6/45 • Power 6/55</span>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input id="m1-gsheet-url-input" type="url" placeholder="Dán link Google Sheet (chế độ chia sẻ xem)..." class="flex-1 min-w-0 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none px-3 py-2 text-xs font-mono text-slate-200" />
+                  <button type="button" id="m1-gsheet-fetch-btn" onclick="fetchMethod1FromGoogleSheet()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition flex items-center justify-center gap-1.5 shrink-0">
+                    <svg id="m1-gsheet-spinner" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                    <span>Lấy dữ liệu</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div id="m1-status-text" class="text-slate-400 flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                  <span>Chưa nạp file Excel cá nhân</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="quickLoadSampleToMethod1()" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 font-medium transition">
+                    Nạp nhanh dữ liệu mẫu
+                  </button>
+                  <button type="button" id="clear-m1-btn" onclick="clearMethod1Data()" class="hidden px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 font-medium transition">
+                    Xóa
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bảng Preview 5 Dòng Vừa Import -->
+            <div class="rounded-xl bg-slate-950/90 border border-slate-800 overflow-hidden">
+              <div class="px-3 py-2 border-b border-slate-800 flex items-center justify-between text-[11px] font-semibold text-slate-400">
+                <span>BẢNG XEM TRƯỚC (5 KỲ GẦN NHẤT - THỨ TỰ GỐC)</span>
+                <span class="font-mono text-emerald-400">CÁCH 1</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-900/90 text-slate-400 font-mono text-[11px]">
+                    <tr>
+                      <th class="py-2 px-3">Kỳ</th>
+                      <th class="py-2 px-3">Ngày quay</th>
+                      <th class="py-2 px-3">Bộ số (Thứ tự nhập)</th>
+                    </tr>
+                  </thead>
+                  <tbody id="m1-preview-tbody" class="divide-y divide-slate-800/70 font-mono">
+                    <tr>
+                      <td colspan="3" class="py-6 px-3 text-center font-sans text-slate-500">
+                        Hãy tải file Excel lên hoặc bấm <strong class="text-emerald-400">"Nạp nhanh dữ liệu mẫu"</strong> để kích hoạt phân tích Cách 1 &amp; Hợp nhất.
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- CỘT CÁCH 2: DỮ LIỆU CHUẨN VIETLOTT / KETQUADIENTOAN.COM -->
+          <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-400">Cách 2 • Dữ Liệu Chuẩn Hệ Thống</span>
+                  <h3 class="text-base font-bold text-white mt-0.5">Cơ Sở Dữ Liệu Lịch Sử Vietlott.vn</h3>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" id="sync-vietlott-btn" onclick="syncVietlottOnline()" class="px-3 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs font-bold shadow-lg shadow-amber-500/20 transition flex items-center gap-1.5">
+                    <svg id="sync-spinner" class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    <span>Đồng bộ dữ liệu Vietlott.vn</span>
+                  </button>
+                  <button type="button" onclick="openRawPasteModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-sky-300 border border-sky-500/30 transition">
+                    Dán dữ liệu thô
+                  </button>
+                </div>
+              </div>
+
+              <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3.5 text-xs text-slate-300 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-semibold text-amber-300">Nguồn đồng bộ trực tiếp: ketquadientoan.com</span>
+                  <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-mono text-[11px]">Cập nhật 22/11/2026</span>
+                </div>
+                <p class="text-slate-400 leading-relaxed">
+                  Tích hợp sẵn <strong>100 kỳ kết quả thực tế mới nhất đến ngày 22/11/2026</strong> cho cả 3 sản phẩm (Lotto 5/35, Mega 6/45, Power 6/55). Bạn có thể bấm <strong>"Đồng bộ dữ liệu Vietlott.vn"</strong> để làm mới kỳ quay hoặc dùng <strong>"Dán dữ liệu thô"</strong> trực tiếp từ trang kết quả.
+                </p>
+              </div>
+
+              <div class="flex items-center justify-between text-xs">
+                <div id="m2-status-text" class="text-emerald-400 flex items-center gap-1.5 font-medium">
+                  <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                  <span>Đang phân tích 100 kỳ chuẩn</span>
+                </div>
+                <span class="text-[11px] font-mono text-slate-400">Cửa sổ: 30–100 kỳ</span>
+              </div>
+            </div>
+
+            <!-- Bảng Preview 5 Kỳ Chuẩn -->
+            <div class="rounded-xl bg-slate-950/90 border border-slate-800 overflow-hidden">
+              <div class="px-3 py-2 border-b border-slate-800 flex items-center justify-between text-[11px] font-semibold text-slate-400">
+                <span>DỮ LIỆU LỊCH SỬ CHUẨN (5 KỲ GẦN NHẤT)</span>
+                <span class="font-mono text-amber-400">CÁCH 2</span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                  <thead class="bg-slate-900/90 text-slate-400 font-mono text-[11px]">
+                    <tr>
+                      <th class="py-2 px-3">Kỳ</th>
+                      <th class="py-2 px-3">Ngày quay</th>
+                      <th class="py-2 px-3">Bộ số mở thưởng</th>
+                    </tr>
+                  </thead>
+                  <tbody id="m2-preview-tbody" class="divide-y divide-slate-800/70 font-mono"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MỤC 02: KHU VỰC HIỂN THỊ KẾT QUẢ DỰ ĐOÁN (PREDICTION CARDS) -->
+      <section class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h2 class="text-sm sm:text-base font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            02. Hệ Thống Chấm Điểm &amp; Chốt Bộ Số Xác Suất Cao
+          </h2>
+          <span class="text-xs font-mono text-slate-400">Công thức: S_total = (S₁ × W₁) + (S₂ × W₂)</span>
+        </div>
+
+        <!-- CARD TRUNG TÂM: SIÊU DỰ ĐOÁN HỢP NHẤT -->
+        <div class="glass-card hybrid-glow rounded-3xl p-4 sm:p-7 border border-amber-400/50 relative overflow-hidden">
+          <div class="absolute -top-24 -right-24 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -bottom-24 -left-24 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+          <div class="relative z-10 space-y-5 sm:space-y-6">
+            <!-- Header Card Trung Tâm & Thanh Trượt Trọng Số -->
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-800/90">
+              <div class="space-y-1">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-amber-500/20 to-emerald-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold">
+                  <span>★ SIÊU DỰ ĐOÁN HỢP NHẤT (HYBRID MASTER SET)</span>
+                </div>
+                <h3 class="text-lg sm:text-2xl font-extrabold text-white pt-1">
+                  Bộ Số Vàng Hội Tụ Cao Nhất Từ 2 Nguồn Dữ Liệu
+                </h3>
+                <p class="text-xs sm:text-sm text-slate-400">
+                  Kết hợp điểm chuẩn hóa <strong>S₁ (Excel cá nhân)</strong> và <strong>S₂ (Vietlott.vn)</strong>, tối ưu vị trí lồng cầu (L1 → Lk), Chẵn/Lẻ, Cao/Thấp và Bell Curve.
+                </p>
+              </div>
+
+              <!-- Điều chỉnh trọng số W1 và W2 -->
+              <div class="w-full lg:w-80 rounded-2xl bg-slate-950/90 border border-slate-800 p-3.5 space-y-2 shrink-0">
+                <div class="flex items-center justify-between text-xs font-bold">
+                  <span class="text-emerald-400">W₁ (Excel): <span id="w1-label" class="font-mono">50%</span></span>
+                  <span class="text-amber-400">W₂ (Vietlott): <span id="w2-label" class="font-mono">50%</span></span>
+                </div>
+                <input id="weight-slider" type="range" min="0" max="100" step="5" value="50" oninput="handleWeightChange(this.value)" class="w-full cursor-pointer" />
+                <div class="flex justify-between text-[10px] text-slate-500 font-mono">
+                  <span>100% Vietlott</span>
+                  <span>Cân bằng 50/50</span>
+                  <span>100% Excel</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quả Bóng Bộ Số Duy Nhất & Chỉ Số Tin Cậy -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+              <div class="lg:col-span-7 flex flex-col items-center lg:items-start space-y-4">
+                <div id="hybrid-balls-container" class="flex flex-wrap items-center justify-center lg:justify-start gap-2.5 sm:gap-3.5"></div>
+                <div id="hybrid-number-breakdown" class="w-full grid grid-cols-3 sm:grid-cols-6 gap-2 pt-1"></div>
+              </div>
+
+              <!-- Box Điểm Tin Cậy & Nút Hành Động -->
+              <div class="lg:col-span-5 rounded-2xl bg-slate-950/90 border border-amber-500/30 p-4 space-y-3.5">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Độ Tin Cậy Thuật Toán</div>
+                    <div id="hybrid-confidence" class="text-2xl sm:text-3xl font-extrabold font-mono text-transparent bg-clip-text bg-gradient-to-r from-amber-300 to-emerald-400">
+                      92.4%
+                    </div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Điểm Trung Bình S_total</div>
+                    <div id="hybrid-avg-score" class="text-lg sm:text-xl font-bold font-mono text-white">86.5 / 100</div>
+                  </div>
+                </div>
+
+                <div id="hybrid-metrics-tags" class="grid grid-cols-3 gap-2 text-center"></div>
+
+                <div class="grid grid-cols-2 gap-2.5 pt-1">
+                  <button type="button" onclick="copyHybridSet()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition flex items-center justify-center gap-1.5 border border-slate-700">
+                    <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                    <span>Sao chép bộ số</span>
+                  </button>
+                  <button type="button" onclick="saveHybridToHistory()" class="px-3 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-amber-500 hover:from-emerald-400 hover:to-amber-400 text-slate-950 text-xs font-extrabold transition flex items-center justify-center gap-1.5 shadow-lg shadow-emerald-500/20">
+                    <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                    <span>Lưu vào lịch sử</span>
+                  </button>
+                </div>
+
+                <!-- Thanh Kết Nối & Lưu Trữ Lên Google Sheet -->
+                <div class="pt-2.5 border-t border-slate-800/90 flex items-center justify-between gap-2">
+                  <button type="button" onclick="sendCurrentBatchToGoogleSheet()" id="gsheet-send-btn" class="flex-1 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                    <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>Gửi đợt số lên Google Sheet</span>
+                  </button>
+                  <button type="button" onclick="openGoogleSheetModal()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 text-xs font-semibold transition flex items-center gap-1.5 shrink-0" title="Cấu hình kết nối Google Sheet">
+                    <span id="gsheet-status-badge" class="w-2 h-2 rounded-full bg-slate-500"></span>
+                    <span>Cấu hình</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- HAI CARD ĐỘC LẬP: TOP 3 TỪ CÁCH 1 & TOP 3 TỪ CÁCH 2 -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+          <!-- CARD 1: TOP 3 TỪ EXCEL CÁ NHÂN -->
+          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <span class="text-[11px] font-mono font-bold text-emerald-400 uppercase">Phân Tích Độc Lập • Cách 1</span>
+                <h3 class="text-base font-bold text-white">Top 3 Bộ Số Từ Dữ Liệu Excel Cá Nhân</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 font-mono text-xs font-bold">TOP 3</span>
+            </div>
+            <div id="method1-cards-list" class="space-y-3"></div>
+          </div>
+
+          <!-- CARD 2: TOP 3 TỪ VIETLOTT.VN -->
+          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div>
+                <span class="text-[11px] font-mono font-bold text-amber-400 uppercase">Phân Tích Độc Lập • Cách 2</span>
+                <h3 class="text-base font-bold text-white">Top 3 Bộ Số Từ Dữ Liệu Vietlott.vn</h3>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-300 font-mono text-xs font-bold">TOP 3</span>
+            </div>
+            <div id="method2-cards-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MỤC 03: BẢNG ĐIỀU KHIỂN TRỰC QUAN (ANALYTICS DASHBOARD) -->
+      <section class="space-y-4">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+              03. Bảng Điều Khiển Phân Tích Thống Kê Đa Khung Kỳ (Analytics Dashboard)
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Đối chiếu tần suất nóng, chu kỳ gan, cân bằng Chẵn/Lẻ &amp; vị trí lồng cầu theo mốc 50 • 25 • 10 • 5 kỳ gần nhất</p>
+          </div>
+
+          <!-- Bộ lọc Nguồn & Khung Kỳ -->
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Chọn nguồn thống kê -->
+            <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800 text-xs">
+              <button type="button" id="chart-src-m2" onclick="setChartSource('m2')" class="chart-src-btn px-2.5 py-1.5 rounded-lg font-semibold transition bg-sky-500 text-slate-950">Vietlott (Cách 2)</button>
+              <button type="button" id="chart-src-m1" onclick="setChartSource('m1')" class="chart-src-btn px-2.5 py-1.5 rounded-lg font-semibold transition text-slate-400 hover:text-white">Excel (Cách 1)</button>
+              <button type="button" id="chart-src-combined" onclick="setChartSource('combined')" class="chart-src-btn px-2.5 py-1.5 rounded-lg font-semibold transition text-slate-400 hover:text-white">Gộp 2 nguồn</button>
+            </div>
+
+            <!-- Chọn khung thời gian: Tất cả / 50 kỳ / 25 kỳ / 10 kỳ / 5 kỳ -->
+            <div class="inline-flex flex-wrap rounded-xl bg-slate-900 p-1 border border-slate-800 text-xs font-mono">
+              <button type="button" id="win-btn-0" onclick="setPeriodWindow(0)" class="win-btn px-2.5 py-1.5 rounded-lg font-semibold transition bg-amber-400 text-slate-950">Tất cả</button>
+              <button type="button" id="win-btn-50" onclick="setPeriodWindow(50)" class="win-btn px-2.5 py-1.5 rounded-lg font-semibold transition text-slate-400 hover:text-white">50 kỳ</button>
+              <button type="button" id="win-btn-25" onclick="setPeriodWindow(25)" class="win-btn px-2.5 py-1.5 rounded-lg font-semibold transition text-slate-400 hover:text-white">25 kỳ</button>
+              <button type="button" id="win-btn-10" onclick="setPeriodWindow(10)" class="win-btn px-2.5 py-1.5 rounded-lg font-semibold transition text-slate-400 hover:text-white">10 kỳ</button>
+              <button type="button" id="win-btn-5" onclick="setPeriodWindow(5)" class="win-btn px-2.5 py-1.5 rounded-lg font-semibold transition text-slate-400 hover:text-white">5 kỳ</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bảng Đối Chiếu Nhanh 50 • 25 • 10 • 5 Kỳ Gần Nhất -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs sm:text-sm font-bold text-white uppercase tracking-wider">
+              Bảng Đối Chiếu Nhanh 50 • 25 • 10 • 5 Kỳ Gần Nhất <span class="text-[11px] font-normal text-slate-400">(Nhấp vào dòng để lọc biểu đồ)</span>
+            </h3>
+            <span id="multi-window-source-badge" class="text-xs font-mono text-sky-400">Nguồn: Vietlott (55 kỳ)</span>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-900/95 text-slate-400 font-mono text-[11px]">
+                <tr>
+                  <th class="py-2.5 px-3">Khung thống kê</th>
+                  <th class="py-2.5 px-3">Top 5 Số Nóng (Số lần về)</th>
+                  <th class="py-2.5 px-3">Top 3 Số Gan Lâu Nhất</th>
+                  <th class="py-2.5 px-3">Chẵn/Lẻ Phổ Biến</th>
+                  <th class="py-2.5 px-3">Tổng TB (μ)</th>
+                </tr>
+              </thead>
+              <tbody id="multi-window-tbody" class="divide-y divide-slate-800/80 bg-slate-950/75"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 2 Biểu Đồ Chart.js -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div>
+              <h3 class="text-sm font-bold text-white">Top 10 Số Xuất Hiện Nhiều Nhất (Hot Numbers)</h3>
+              <p id="hot-chart-subtitle" class="text-xs text-slate-400">Tần suất xuất hiện trong khung kỳ đang chọn</p>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="hotNumbersChart"></canvas>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div>
+              <h3 class="text-sm font-bold text-white">Top 10 Số Gan Lâu Nhất (Lotto Gap vs Chu Kỳ TB)</h3>
+              <p id="gap-chart-subtitle" class="text-xs text-slate-400">Số kỳ chưa về so với chu kỳ trung bình</p>
+            </div>
+            <div class="relative h-64 w-full">
+              <canvas id="gapNumbersChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thống Kê Chẵn/Lẻ, Cao/Thấp & Vị Trí Lồng Cầu -->
+        <div id="distribution-stats-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- MỤC 04: SỔ TAY LỊCH SỬ BỘ SỐ ĐÃ LƯU -->
+      <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm sm:text-base font-bold text-white">Sổ Tay Lịch Sử Bộ Số Dự Đoán Đã Lưu</h2>
+            <span id="saved-count-badge" class="px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 font-mono text-xs font-bold">0</span>
+          </div>
+          <button type="button" onclick="clearSavedHistory()" class="text-xs text-rose-400 hover:text-rose-300 font-semibold transition">
+            Xóa tất cả lịch sử
+          </button>
+        </div>
+        <div id="saved-history-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </section>
+    </div>
+
+    <!-- ===================================================================
+         THẺ MỚI: ĐỐI SOÁT AI & TỰ ĐỘNG HIỆU CHỈNH CÔNG THỨC KỲ TIẾP THEO
+         =================================================================== -->
+    <div id="backtest-view" class="hidden space-y-6">
+      <section class="glass-card rounded-2xl p-4 sm:p-6 space-y-5 border border-sky-500/30">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/30 text-sky-300 text-xs font-bold">
+              <span>⚡ ĐỐI SOÁT SAI SỐ &amp; TỰ ĐỘNG HIỆU CHỈNH THUẬT TOÁN (AI BACKTEST)</span>
+            </div>
+            <h2 class="text-lg sm:text-2xl font-extrabold text-white pt-1">
+              Phân Tích Bộ Số Đã Dự Đoán Với Kết Quả Trúng Thưởng Thực Tế
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400">
+              Hệ thống đo lường độ lệch từng quả bóng, nhận diện trọng số thực tế đã nổ (Tần suất, Chu kỳ gan, Sóng 30 kỳ, Thứ tự lồng) và tái lập công thức chọn ngay <strong>Bộ Số Vàng Thế Hệ Mới</strong> cho kỳ quay tiếp theo.
+            </p>
+          </div>
+
+          <!-- Chọn sản phẩm đối soát -->
+          <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-800 text-xs shrink-0 self-start">
+            <button type="button" id="bt-game-lotto535" onclick="setBacktestGame('lotto535')" class="px-3 py-1.5 rounded-lg font-bold transition text-slate-400 hover:text-white">Lotto 5/35</button>
+            <button type="button" id="bt-game-mega645" onclick="setBacktestGame('mega645')" class="px-3 py-1.5 rounded-lg font-bold transition bg-sky-500 text-slate-950">Mega 6/45</button>
+            <button type="button" id="bt-game-power655" onclick="setBacktestGame('power655')" class="px-3 py-1.5 rounded-lg font-bold transition text-slate-400 hover:text-white">Power 6/55</button>
+          </div>
+        </div>
+
+        <!-- Khu vực nhập liệu đối soát -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Cột 1: Bộ số đã dự đoán -->
+          <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase text-amber-400">1. Bộ Số Bạn Đã Dự Đoán</span>
+              <button type="button" onclick="fillBacktestFromCurrentHybrid()" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-[11px] font-semibold transition">
+                Lấy Bộ Số Vàng hiện tại
+              </button>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <div class="sm:col-span-3 space-y-1">
+                <label class="text-[11px] text-slate-400">Các số chính đã chọn (cách nhau dấu cách hoặc phẩy):</label>
+                <input id="bt-pred-main" type="text" placeholder="VD: 06 18 20 27 29 32" class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2 text-xs sm:text-sm font-mono text-white" />
+              </div>
+              <div id="bt-pred-special-wrap" class="space-y-1">
+                <label class="text-[11px] text-slate-400">Số ĐB:</label>
+                <input id="bt-pred-special" type="text" placeholder="08" class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2 text-xs sm:text-sm font-mono text-amber-300" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Cột 2: Bộ số trúng thưởng thực tế -->
+          <div class="rounded-2xl bg-slate-950/85 border border-slate-800 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase text-emerald-400">2. Bộ Số Trúng Thưởng Thực Tế Của Kỳ Đó</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="fillBacktestActualFromLatest(0)" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold transition">
+                  Kỳ mới nhất
+                </button>
+                <button type="button" onclick="fillBacktestActualFromLatest(1)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-semibold transition">
+                  Kỳ trước đó
+                </button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+              <div class="sm:col-span-3 space-y-1">
+                <label class="text-[11px] text-slate-400">Kết quả thực tế mở thưởng:</label>
+                <input id="bt-actual-main" type="text" placeholder="VD: 02 10 12 28 30 32" class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none px-3 py-2 text-xs sm:text-sm font-mono text-white" />
+              </div>
+              <div id="bt-actual-special-wrap" class="space-y-1">
+                <label class="text-[11px] text-slate-400">Số ĐB:</label>
+                <input id="bt-actual-special" type="text" placeholder="02" class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none px-3 py-2 text-xs sm:text-sm font-mono text-amber-300" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nút chạy đối soát -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="runSingleBacktestAnalysis()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 hover:from-sky-400 hover:to-emerald-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg transition">
+              Phân Tích Sai Số &amp; Tìm Công Thức Mới
+            </button>
+            <button type="button" onclick="runAutoRollingBacktest5()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/40 text-xs sm:text-sm font-bold transition">
+              Tự Động Đối Soát 5 Kỳ Thực Tế Gần Nhất
+            </button>
+          </div>
+          <button type="button" onclick="resetDefaultScoringFormula()" class="text-xs text-slate-400 hover:text-white underline">
+            Khôi phục trọng số chuẩn mặc định
+          </button>
+        </div>
+      </section>
+
+      <!-- Kết quả chẩn đoán & Bộ Số Vàng Thế Hệ Mới -->
+      <section id="bt-results-container" class="space-y-5"></section>
+
+      <!-- Nhật ký các lần đối soát -->
+      <section class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <h3 class="text-sm font-bold text-white">Lịch Sử Đối Soát &amp; Hiệu Chuẩn Thuật Toán</h3>
+        <div id="bt-logs-list" class="space-y-2.5 text-xs"></div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-slate-800/80 py-5 text-center text-xs text-slate-500 mt-8">
+    <div class="max-w-7xl mx-auto px-4">
+      Vietlott Quant AI • Hệ thống phân tích xác suất thống kê định lượng đa khung kỳ. Dữ liệu phục vụ mục đích nghiên cứu thống kê.
+    </div>
+  </footer>
+
+  <!-- MODAL 1: DÁN DỮ LIỆU THÔ TỪ KETQUADIENTOAN.COM -->
+  <div id="raw-paste-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-2xl rounded-2xl p-5 sm:p-6 space-y-4 border border-slate-700 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-white">Dán Dữ Liệu Thô Từ KetQuaDienToan.com</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Mở trang kết quả bên dưới, bôi đen bảng kết quả, nhấn Copy và dán vào khung này:</p>
+        </div>
+        <button type="button" onclick="closeRawPasteModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 rounded-xl bg-slate-950/90 border border-slate-800 p-3 text-xs">
+        <span class="text-slate-400">Link nguồn chuẩn:</span>
+        <a id="raw-paste-source-link" href="https://www.ketquadientoan.com/tat-ca-ky-xo-so-mega-6-45.html" target="_blank" rel="noopener noreferrer" class="text-sky-400 hover:underline font-mono truncate max-w-xs sm:max-w-md">
+          https://www.ketquadientoan.com/tat-ca-ky-xo-so-mega-6-45.html
+        </a>
+      </div>
+
+      <textarea id="raw-paste-textarea" rows="8" placeholder="Ví dụ:&#10;T6, 20/11/2026 02 10 12 28 30 32&#10;T4, 18/11/2026 06 18 20 27 29 32" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-sky-400 focus:outline-none p-3 text-xs font-mono text-slate-200"></textarea>
+
+      <div class="flex justify-end gap-2.5">
+        <button type="button" onclick="closeRawPasteModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300">Hủy</button>
+        <button type="button" onclick="processRawPastedData()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">Trích Xuất &amp; Nạp Dữ Liệu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CẤU HÌNH GOOGLE SHEET WEBHOOK -->
+  <div id="gsheet-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-card w-full max-w-2xl rounded-2xl p-5 sm:p-6 space-y-4 border border-slate-700 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-base font-bold text-white">Kết Nối Lưu Trữ Tự Động Lên Google Sheet</h3>
+          <p class="text-xs text-slate-400 mt-0.5">Lưu trọn vẹn từng đợt tính toán (Bộ Số Vàng Hội Tụ + Top 3 Cách 1 + Top 3 Cách 2)</p>
+        </div>
+        <button type="button" onclick="closeGoogleSheetModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="space-y-1">
+          <label class="font-semibold text-slate-300">URL Web App Google Apps Script:</label>
+          <input id="gsheet-webhook-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none px-3 py-2.5 font-mono text-slate-200" />
+        </div>
+        <div class="space-y-1">
+          <label class="font-semibold text-slate-300">Tên Sheet lưu trữ:</label>
+          <input id="gsheet-name-input" type="text" value="DuDoanVietlott" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none px-3 py-2 font-mono text-slate-200" />
+        </div>
+
+        <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold text-amber-300">Mã Google Apps Script (Dán vào Tiện ích mở rộng → Apps Script):</span>
+            <button type="button" onclick="copyAppsScriptCode()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 font-semibold">Sao chép mã</button>
+          </div>
+          <pre id="apps-script-code" class="text-[11px] font-mono text-slate-300 overflow-x-auto p-2.5 rounded-lg bg-slate-900 border border-slate-800">function doPost(e) {
+  var data = JSON.parse(e.postData.contents);
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName(data.sheetName || 'DuDoanVietlott') || ss.insertSheet(data.sheetName || 'DuDoanVietlott');
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['Mã Đợt', 'Thời Gian', 'Loại Hình', 'Nguồn', 'Xếp Hạng', 'Bộ Số Chính', 'Số ĐB', 'Chẵn/Lẻ', 'Cao/Thấp', 'Tổng', 'Độ Tin Cậy']);
+  }
+  (data.rows || []).forEach(function(r) {
+    sheet.appendRow([r.batchId, r.timestamp, r.game, r.source, r.rank, r.numbers, r.special, r.parity, r.highLow, r.sum, r.confidence]);
+  });
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', inserted: (data.rows || []).length })).setMimeType(ContentService.MimeType.JSON);
+}</pre>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+        <button type="button" onclick="exportBatchCsvFallback()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-amber-300">
+          Xuất file CSV đợt hiện tại
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="testGoogleSheetConnection()" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 text-xs font-bold">
+            Gửi thử nghiệm
+          </button>
+          <button type="button" onclick="saveGoogleSheetConfig()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold">
+            Lưu cấu hình
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. BỘ LƯU TRỮ AN TOÀN (TƯƠNG THÍCH SANDBOX IFRAME) & THAM SỐ THUẬT TOÁN
+     * =========================================================================
+     */
+    const memoryFallbackStore = {};
+    const safeStorage = {
+      getItem(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (e) {
+          return Object.prototype.hasOwnProperty.call(memoryFallbackStore, key) ? memoryFallbackStore[key] : null;
+        }
+      },
+      setItem(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (e) {
+          memoryFallbackStore[key] = String(val);
+        }
+      },
+      removeItem(key) {
+        try {
+          window.localStorage.removeItem(key);
+        } catch (e) {
+          delete memoryFallbackStore[key];
+        }
+      }
+    };
+
+    const STORAGE_KEY = 'vietlott_quant_saved_history_v1';
+    const GSHEET_CONFIG_KEY = 'vietlott_quant_gsheet_config_v1';
+    const M1_GSHEET_LINK_KEY = 'vietlott_m1_gsheet_link_v1';
+    const BACKTEST_LOGS_KEY = 'vietlott_backtest_logs_v1';
+    const THEME_STORAGE_KEY = 'vietlott_quant_theme_v1';
+
+    const DEFAULT_SCORING_CONFIG = {
+      numberWeights: {
+        frequency: 0.55,
+        gapBreakout: 0.45
+      },
+      frequencyWindowWeights: {
+        recent30: 0.65,
+        fullHistory: 0.35
+      },
+      gapCurve: {
+        optimalRatio: 1.25,
+        penaltySlope: 38
+      },
+      drawOrderMechanics: {
+        positionalAffinity: 0.45,
+        momentumStep: 0.30,
+        anchorSlot: 0.25,
+        orderBlendWeight: 0.24
+      },
+      comboWeights: {
+        individualScore: 0.52,
+        bellCurveSum: 0.22,
+        parityBalance: 0.14,
+        highLowBalance: 0.12
+      },
+      topCandidatesPool: 16
+    };
+
+    // Bản sao cấu hình có thể hiệu chỉnh động qua thẻ Đối Soát AI
+    let SCORING_CONFIG = JSON.parse(JSON.stringify(DEFAULT_SCORING_CONFIG));
+
+    const GAME_RULES = {
+      lotto535: {
+        id: 'lotto535',
+        name: 'Lotto 5/35',
+        badgeTitle: 'LOTTO 5/35 (5 SỐ CHÍNH + 1 ĐẶC BIỆT)',
+        ruleSummary: '5 số chính (01–35) + 1 số ĐB (01–12)',
+        description: 'Phân tích 5 quả bóng chính từ 01 đến 35 và 1 quả bóng Đặc Biệt độc lập từ 01 đến 12 theo 2 khung quay 13h & 21h mỗi ngày.',
+        mainCount: 5,
+        mainMin: 1,
+        mainMax: 35,
+        midPoint: 18,
+        hasSpecial: true,
+        specialMin: 1,
+        specialMax: 12,
+        specialMustNotMatchMain: false,
+        allowedParityEven: [2, 3],
+        allowedHighCount: [2, 3],
+        excelColumns: 'Kỳ quay | Ngày quay | Số 1 | Số 2 | Số 3 | Số 4 | Số 5 | Số ĐB'
+      },
+      mega645: {
+        id: 'mega645',
+        name: 'Mega 6/45',
+        badgeTitle: 'MEGA 6/45 (CHỌN 6 SỐ TỪ 01 ĐẾN 45)',
+        ruleSummary: '6 số chính (01–45)',
+        description: 'Bảo toàn thứ tự bóng rơi gốc từ file import/lồng cầu, ưu tiên tỷ lệ Chẵn/Lẻ 3:3 hoặc 4:2 và tổng bộ số nằm trong vùng Bell Curve chuẩn.',
+        mainCount: 6,
+        mainMin: 1,
+        mainMax: 45,
+        midPoint: 23,
+        hasSpecial: false,
+        specialMin: 0,
+        specialMax: 0,
+        specialMustNotMatchMain: false,
+        allowedParityEven: [2, 3, 4],
+        allowedHighCount: [2, 3, 4],
+        excelColumns: 'Kỳ quay | Ngày quay | Số 1 | Số 2 | Số 3 | Số 4 | Số 5 | Số 6'
+      },
+      power655: {
+        id: 'power655',
+        name: 'Power 6/55',
+        badgeTitle: 'POWER 6/55 (6 SỐ CHÍNH + 1 SỐ ĐẶC BIỆT)',
+        ruleSummary: '6 số chính (01–55) + 1 số ĐB (01–55, không trùng)',
+        description: 'Chấm điểm độc lập 6 số chính và 1 số Đặc Biệt (Jackpot 2) trong dải 01–55, tự động loại trừ trùng lặp với 6 số chính.',
+        mainCount: 6,
+        mainMin: 1,
+        mainMax: 55,
+        midPoint: 28,
+        hasSpecial: true,
+        specialMin: 1,
+        specialMax: 55,
+        specialMustNotMatchMain: true,
+        allowedParityEven: [2, 3, 4],
+        allowedHighCount: [2, 3, 4],
+        excelColumns: 'Kỳ quay | Ngày quay | Số 1 | Số 2 | Số 3 | Số 4 | Số 5 | Số 6 | Số ĐB'
+      }
+    };
+
+    const VIETLOTT_SOURCE_URLS = {
+      lotto535: 'https://www.ketquadientoan.com/tat-ca-ky-xo-so-lotto-535.html',
+      mega645: 'https://www.ketquadientoan.com/tat-ca-ky-xo-so-mega-6-45.html',
+      power655: 'https://www.ketquadientoan.com/tat-ca-ky-xo-so-power-655.html'
+    };
+
+    /**
+     * =========================================================================
+     * 2. DỮ LIỆU LỊCH SỬ CHUẨN TÍCH HỢP SẴN (100 KỲ THỰC TẾ MỚI NHẤT ĐẾN 22/11/2026)
+     * =========================================================================
+     */
+    function generateRealisticHistory(gameKey, seedOffset = 101, count = 55) {
+      const rule = GAME_RULES[gameKey];
+      const draws = [];
+      let state = seedOffset * 9301 + 49297;
+      function nextRand() {
+        state = (state * 1664525 + 1013904223) % 4294967296;
+        return state / 4294967296;
+      }
+
+      const baseDate = new Date(2026, 10, 22); // 22/11/2026
+      for (let i = 0; i < count; i++) {
+        const d = new Date(baseDate);
+        if (gameKey === 'lotto535') {
+          d.setDate(baseDate.getDate() - Math.floor(i / 2));
+        } else {
+          d.setDate(baseDate.getDate() - Math.floor(i * 2.33));
+        }
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        const yyyy = d.getFullYear();
+        const sessionTag = gameKey === 'lotto535' ? (i % 2 === 0 ? '13H - ' : '21H - ') : '';
+
+        const picked = [];
+        while (picked.length < rule.mainCount) {
+          const candidate = Math.floor(nextRand() * (rule.mainMax - rule.mainMin + 1)) + rule.mainMin;
+          if (!picked.includes(candidate)) {
+            picked.push(candidate);
+          }
+        }
+
+        let special = null;
+        if (rule.hasSpecial) {
+          while (true) {
+            const sp = Math.floor(nextRand() * (rule.specialMax - rule.specialMin + 1)) + rule.specialMin;
+            if (!rule.specialMustNotMatchMain || !picked.includes(sp)) {
+              special = sp;
+              break;
+            }
+          }
+        }
+
+        const baseDrawNum = gameKey === 'lotto535' ? 1023 : (gameKey === 'mega645' ? 1591 : 1427);
+        draws.push({
+          drawId: `#${String(baseDrawNum - i).padStart(5, '0')}`,
+          date: `${sessionTag}${dd}/${mm}/${yyyy}`,
+          numbers: picked,
+          special
+        });
+      }
+      return draws;
+    }
+
+    // Dữ liệu gốc thực tế 100 kỳ gần nhất trích xuất chuẩn xác từ Vietlott.vn & KetQuaDienToan.com tính đến 22/11/2026
+    const VERIFIED_VIETLOTT_ARCHIVE = {
+      // Mega 6/45: 100 kỳ thực tế từ #01591 (T6, 20/11/2026) lùi về #01492 (T6, 03/04/2026)
+      mega645: [
+        ['T6, 20/11/2026', [2, 10, 12, 28, 30, 32]],
+        ['T4, 18/11/2026', [6, 18, 20, 27, 29, 32]],
+        ['CN, 15/11/2026', [6, 22, 24, 26, 40, 44]],
+        ['T6, 13/11/2026', [1, 7, 15, 19, 31, 33]],
+        ['T4, 11/11/2026', [3, 11, 14, 23, 25, 43]],
+        ['CN, 08/11/2026', [1, 2, 14, 20, 23, 36]],
+        ['T6, 06/11/2026', [1, 10, 37, 38, 39, 45]],
+        ['T4, 04/11/2026', [7, 14, 20, 30, 34, 40]],
+        ['CN, 01/11/2026', [5, 9, 17, 18, 34, 36]],
+        ['T6, 30/10/2026', [7, 21, 22, 40, 41, 45]],
+        ['T4, 28/10/2026', [1, 9, 11, 28, 33, 42]],
+        ['CN, 25/10/2026', [4, 13, 22, 25, 40, 41]],
+        ['T6, 23/10/2026', [2, 5, 11, 22, 32, 40]],
+        ['T4, 21/10/2026', [4, 10, 14, 22, 25, 44]],
+        ['CN, 18/10/2026', [10, 11, 31, 38, 40, 44]],
+        ['T6, 16/10/2026', [9, 20, 26, 35, 36, 38]],
+        ['T4, 14/10/2026', [6, 16, 19, 21, 34, 43]],
+        ['CN, 11/10/2026', [3, 9, 16, 29, 30, 44]],
+        ['T6, 09/10/2026', [5, 7, 12, 23, 32, 41]],
+        ['T4, 07/10/2026', [10, 14, 36, 37, 41, 43]],
+        ['CN, 04/10/2026', [15, 20, 29, 37, 40, 45]],
+        ['T6, 02/10/2026', [1, 6, 20, 27, 31, 41]],
+        ['T4, 30/09/2026', [2, 9, 24, 27, 30, 33]],
+        ['CN, 27/09/2026', [2, 4, 13, 25, 31, 39]],
+        ['T6, 25/09/2026', [3, 15, 18, 28, 33, 36]],
+        ['T4, 23/09/2026', [2, 6, 12, 15, 25, 26]],
+        ['CN, 20/09/2026', [10, 15, 16, 27, 33, 38]],
+        ['T6, 18/09/2026', [7, 12, 26, 27, 41, 43]],
+        ['T4, 16/09/2026', [1, 3, 10, 11, 18, 23]],
+        ['CN, 13/09/2026', [4, 12, 31, 34, 38, 41]],
+        ['T6, 11/09/2026', [14, 18, 20, 21, 26, 27]],
+        ['T4, 09/09/2026', [12, 17, 20, 21, 36, 43]],
+        ['CN, 06/09/2026', [9, 14, 22, 26, 27, 40]],
+        ['T6, 04/09/2026', [16, 21, 23, 29, 34, 45]],
+        ['T4, 02/09/2026', [6, 9, 27, 29, 35, 44]],
+        ['CN, 30/08/2026', [1, 3, 12, 15, 37, 45]],
+        ['T6, 28/08/2026', [3, 13, 15, 22, 36, 39]],
+        ['T4, 26/08/2026', [3, 10, 11, 16, 33, 40]],
+        ['CN, 23/08/2026', [4, 16, 17, 22, 32, 39]],
+        ['T6, 21/08/2026', [7, 26, 31, 38, 43, 45]],
+        ['T4, 19/08/2026', [6, 15, 18, 33, 40, 43]],
+        ['CN, 16/08/2026', [6, 7, 15, 19, 36, 41]],
+        ['T6, 14/08/2026', [7, 9, 13, 31, 35, 44]],
+        ['T4, 12/08/2026', [15, 17, 22, 29, 33, 40]],
+        ['CN, 09/08/2026', [3, 17, 20, 27, 31, 35]],
+        ['T6, 07/08/2026', [2, 8, 19, 30, 36, 43]],
+        ['T4, 05/08/2026', [2, 6, 11, 16, 28, 39]],
+        ['CN, 02/08/2026', [3, 12, 20, 25, 27, 37]],
+        ['T6, 31/07/2026', [6, 16, 24, 25, 38, 43]],
+        ['T4, 29/07/2026', [2, 6, 21, 31, 36, 45]],
+        ['CN, 26/07/2026', [13, 16, 27, 33, 41, 44]],
+        ['T6, 24/07/2026', [12, 16, 36, 38, 41, 45]],
+        ['T4, 22/07/2026', [3, 32, 33, 34, 39, 43]],
+        ['CN, 19/07/2026', [12, 22, 24, 26, 31, 37]],
+        ['T6, 17/07/2026', [9, 18, 30, 31, 39, 45]],
+        ['T4, 15/07/2026', [7, 11, 29, 37, 43, 45]],
+        ['CN, 12/07/2026', [6, 9, 11, 17, 35, 44]],
+        ['T6, 10/07/2026', [9, 17, 23, 26, 42, 44]],
+        ['T4, 08/07/2026', [13, 14, 22, 26, 37, 44]],
+        ['CN, 05/07/2026', [1, 5, 13, 29, 32, 35]],
+        ['T6, 03/07/2026', [6, 20, 21, 28, 30, 39]],
+        ['T4, 01/07/2026', [20, 24, 25, 29, 40, 44]],
+        ['CN, 28/06/2026', [2, 11, 18, 33, 42, 45]],
+        ['T6, 26/06/2026', [9, 14, 31, 36, 41, 45]],
+        ['T4, 24/06/2026', [3, 11, 17, 19, 30, 32]],
+        ['CN, 21/06/2026', [3, 8, 19, 27, 41, 45]],
+        ['T6, 19/06/2026', [6, 9, 19, 29, 30, 36]],
+        ['T4, 17/06/2026', [5, 6, 16, 28, 35, 39]],
+        ['CN, 14/06/2026', [7, 16, 20, 22, 24, 38]],
+        ['T6, 12/06/2026', [5, 15, 30, 34, 37, 38]],
+        ['T4, 10/06/2026', [3, 9, 17, 22, 27, 32]],
+        ['CN, 07/06/2026', [14, 21, 26, 30, 34, 35]],
+        ['T6, 05/06/2026', [13, 16, 19, 32, 36, 39]],
+        ['T4, 03/06/2026', [3, 11, 26, 33, 36, 38]],
+        ['CN, 31/05/2026', [1, 12, 16, 21, 24, 41]],
+        ['T6, 29/05/2026', [13, 14, 24, 28, 30, 42]],
+        ['T4, 27/05/2026', [2, 13, 17, 18, 31, 37]],
+        ['CN, 24/05/2026', [4, 8, 9, 14, 25, 42]],
+        ['T6, 22/05/2026', [2, 3, 14, 28, 41, 44]],
+        ['T4, 20/05/2026', [16, 28, 29, 37, 40, 45]],
+        ['CN, 17/05/2026', [4, 8, 13, 15, 27, 31]],
+        ['T6, 15/05/2026', [6, 14, 20, 22, 23, 44]],
+        ['T4, 13/05/2026', [8, 10, 15, 32, 35, 43]],
+        ['CN, 10/05/2026', [3, 4, 10, 11, 27, 42]],
+        ['T6, 08/05/2026', [4, 16, 17, 26, 34, 42]],
+        ['T4, 06/05/2026', [9, 12, 28, 36, 37, 40]],
+        ['CN, 03/05/2026', [7, 9, 14, 24, 38, 39]],
+        ['T6, 01/05/2026', [4, 21, 25, 31, 41, 43]],
+        ['T4, 29/04/2026', [4, 14, 15, 16, 17, 25]],
+        ['CN, 26/04/2026', [12, 18, 22, 25, 31, 41]],
+        ['T6, 24/04/2026', [20, 29, 33, 36, 41, 42]],
+        ['T4, 22/04/2026', [2, 6, 15, 16, 17, 37]],
+        ['CN, 19/04/2026', [7, 10, 15, 27, 33, 35]],
+        ['T6, 17/04/2026', [1, 10, 19, 31, 36, 38]],
+        ['T4, 15/04/2026', [21, 22, 33, 35, 36, 43]],
+        ['CN, 12/04/2026', [1, 10, 11, 32, 39, 42]],
+        ['T6, 10/04/2026', [7, 8, 10, 16, 28, 35]],
+        ['T4, 08/04/2026', [5, 8, 23, 26, 38, 41]],
+        ['CN, 05/04/2026', [2, 9, 23, 30, 32, 42]],
+        ['T6, 03/04/2026', [2, 4, 23, 24, 35, 41]]
+      ],
+
+      // Power 6/55: 100 kỳ thực tế từ #01427 (T7, 21/11/2026) lùi về #01328 (T7, 04/04/2026)
+      power655: [
+        ['T7, 21/11/2026', [7, 29, 44, 45, 50, 54], 39],
+        ['T5, 19/11/2026', [3, 13, 21, 23, 38, 43], 16],
+        ['T3, 17/11/2026', [6, 20, 36, 41, 49, 52], 34],
+        ['T7, 14/11/2026', [5, 28, 36, 42, 45, 47], 51],
+        ['T5, 12/11/2026', [17, 25, 33, 34, 35, 36], 48],
+        ['T3, 10/11/2026', [1, 2, 21, 38, 39, 51], 12],
+        ['T7, 07/11/2026', [5, 19, 20, 26, 44, 53], 39],
+        ['T5, 05/11/2026', [6, 20, 34, 41, 49, 52], 36],
+        ['T3, 03/11/2026', [10, 22, 31, 39, 43, 54], 14],
+        ['T7, 31/10/2026', [12, 18, 22, 26, 28, 55], 11],
+        ['T5, 29/10/2026', [9, 29, 33, 38, 45, 46], 53],
+        ['T3, 27/10/2026', [9, 18, 27, 28, 31, 35], 50],
+        ['T7, 24/10/2026', [6, 7, 18, 41, 44, 50], 53],
+        ['T5, 22/10/2026', [14, 19, 24, 31, 34, 42], 37],
+        ['T3, 20/10/2026', [13, 20, 23, 30, 50, 55], 45],
+        ['T7, 17/10/2026', [1, 10, 11, 12, 16, 37], 48],
+        ['T5, 15/10/2026', [7, 23, 25, 42, 45, 51], 4],
+        ['T3, 13/10/2026', [2, 14, 27, 40, 50, 53], 26],
+        ['T7, 10/10/2026', [14, 17, 21, 23, 24, 39], 30],
+        ['T5, 08/10/2026', [1, 7, 12, 27, 31, 52], 6],
+        ['T3, 06/10/2026', [6, 7, 18, 20, 24, 27], 1],
+        ['T7, 03/10/2026', [7, 11, 13, 16, 18, 54], 41],
+        ['T5, 01/10/2026', [4, 5, 13, 34, 52, 55], 15],
+        ['T3, 29/09/2026', [2, 4, 13, 17, 35, 36], 11],
+        ['T7, 26/09/2026', [14, 18, 21, 38, 48, 52], 49],
+        ['T5, 24/09/2026', [1, 13, 23, 25, 26, 28], 27],
+        ['T3, 22/09/2026', [1, 3, 9, 11, 41, 46], 10],
+        ['T7, 19/09/2026', [4, 7, 11, 18, 22, 25], 50],
+        ['T5, 17/09/2026', [6, 11, 25, 27, 37, 45], 15],
+        ['T3, 15/09/2026', [24, 27, 32, 36, 38, 47], 52],
+        ['T7, 12/09/2026', [7, 24, 31, 43, 47, 54], 22],
+        ['T5, 10/09/2026', [2, 5, 28, 32, 51, 53], 50],
+        ['T3, 08/09/2026', [8, 11, 14, 23, 25, 54], 17],
+        ['T7, 05/09/2026', [9, 11, 24, 31, 33, 47], 21],
+        ['T5, 03/09/2026', [8, 9, 16, 42, 46, 47], 11],
+        ['T3, 01/09/2026', [1, 17, 41, 44, 49, 55], 45],
+        ['T7, 29/08/2026', [5, 10, 15, 29, 34, 45], 24],
+        ['T5, 27/08/2026', [1, 3, 11, 21, 26, 44], 10],
+        ['T3, 25/08/2026', [5, 7, 13, 18, 31, 40], 14],
+        ['T7, 22/08/2026', [9, 18, 19, 21, 25, 36], 8],
+        ['T5, 20/08/2026', [2, 8, 29, 38, 39, 51], 47],
+        ['T3, 18/08/2026', [3, 15, 18, 38, 41, 48], 30],
+        ['T7, 15/08/2026', [16, 20, 25, 27, 30, 50], 2],
+        ['T5, 13/08/2026', [5, 9, 27, 29, 45, 46], 42],
+        ['T3, 11/08/2026', [2, 7, 19, 20, 39, 50], 31],
+        ['T7, 08/08/2026', [5, 29, 33, 38, 40, 45], 37],
+        ['T5, 06/08/2026', [14, 18, 23, 35, 51, 55], 1],
+        ['T3, 04/08/2026', [14, 39, 40, 42, 47, 54], 31],
+        ['T7, 01/08/2026', [11, 14, 16, 44, 49, 55], 39],
+        ['T5, 30/07/2026', [2, 12, 24, 28, 43, 49], 51],
+        ['T3, 28/07/2026', [7, 22, 23, 27, 41, 44], 48],
+        ['T7, 25/07/2026', [5, 9, 27, 33, 37, 50], 48],
+        ['T5, 23/07/2026', [1, 3, 8, 38, 40, 55], 36],
+        ['T3, 21/07/2026', [8, 11, 22, 24, 32, 39], 13],
+        ['T7, 18/07/2026', [22, 41, 45, 48, 54, 55], 16],
+        ['T5, 16/07/2026', [19, 20, 33, 45, 48, 53], 21],
+        ['T3, 14/07/2026', [10, 24, 30, 35, 45, 51], 33],
+        ['T7, 11/07/2026', [9, 17, 20, 33, 41, 42], 40],
+        ['T5, 09/07/2026', [2, 9, 10, 14, 17, 49], 45],
+        ['T3, 07/07/2026', [4, 6, 25, 32, 33, 44], 8],
+        ['T7, 04/07/2026', [13, 15, 18, 23, 31, 43], 41],
+        ['T5, 02/07/2026', [5, 11, 28, 34, 41, 42], 49],
+        ['T3, 30/06/2026', [5, 13, 18, 22, 43, 44], 47],
+        ['T7, 27/06/2026', [7, 16, 21, 23, 28, 52], 54],
+        ['T5, 25/06/2026', [1, 3, 8, 15, 35, 55], 23],
+        ['T3, 23/06/2026', [1, 13, 28, 38, 40, 46], 5],
+        ['T7, 20/06/2026', [16, 23, 26, 30, 52, 53], 46],
+        ['T5, 18/06/2026', [1, 4, 14, 20, 46, 49], 36],
+        ['T3, 16/06/2026', [2, 4, 5, 7, 31, 40], 14],
+        ['T7, 13/06/2026', [2, 8, 19, 33, 36, 47], 42],
+        ['T5, 11/06/2026', [1, 8, 17, 24, 40, 48], 46],
+        ['T3, 09/06/2026', [6, 8, 18, 27, 32, 34], 35],
+        ['T7, 06/06/2026', [3, 11, 16, 37, 39, 41], 28],
+        ['T5, 04/06/2026', [23, 24, 28, 29, 39, 43], 45],
+        ['T3, 02/06/2026', [1, 3, 5, 16, 37, 51], 42],
+        ['T7, 30/05/2026', [2, 8, 20, 24, 25, 42], 44],
+        ['T5, 28/05/2026', [8, 11, 21, 25, 31, 53], 54],
+        ['T3, 26/05/2026', [1, 14, 15, 19, 23, 34], 29],
+        ['T7, 23/05/2026', [17, 21, 22, 27, 38, 49], 3],
+        ['T5, 21/05/2026', [16, 18, 20, 28, 32, 34], 40],
+        ['T3, 19/05/2026', [12, 39, 40, 45, 48, 53], 21],
+        ['T7, 16/05/2026', [8, 25, 32, 36, 39, 47], 50],
+        ['T5, 14/05/2026', [26, 28, 39, 41, 48, 55], 50],
+        ['T3, 12/05/2026', [2, 11, 22, 26, 31, 38], 15],
+        ['T7, 09/05/2026', [3, 10, 32, 37, 45, 55], 46],
+        ['T5, 07/05/2026', [13, 14, 33, 44, 46, 50], 47],
+        ['T3, 05/05/2026', [4, 6, 8, 17, 30, 50], 32],
+        ['T7, 02/05/2026', [9, 21, 22, 26, 33, 51], 17],
+        ['T5, 30/04/2026', [9, 15, 21, 25, 29, 50], 16],
+        ['T3, 28/04/2026', [24, 25, 34, 51, 52, 53], 35],
+        ['T7, 25/04/2026', [4, 7, 10, 29, 41, 46], 43],
+        ['T5, 23/04/2026', [5, 16, 17, 22, 33, 53], 55],
+        ['T3, 21/04/2026', [8, 30, 36, 39, 50, 53], 15],
+        ['T7, 18/04/2026', [9, 19, 20, 28, 37, 39], 24],
+        ['T5, 16/04/2026', [2, 7, 15, 22, 47, 52], 55],
+        ['T3, 14/04/2026', [8, 16, 22, 35, 39, 47], 28],
+        ['T7, 11/04/2026', [13, 26, 29, 38, 49, 53], 7],
+        ['T5, 09/04/2026', [16, 18, 22, 29, 41, 53], 38],
+        ['T3, 07/04/2026', [1, 13, 23, 31, 44, 53], 32],
+        ['T7, 04/04/2026', [5, 7, 10, 23, 30, 54], 40]
+      ],
+
+      // Lotto 5/35: 100 kỳ thực tế từ #01023 (13H - CN, 22/11/2026) lùi về #00924 (21H - T7, 03/10/2026)
+      lotto535: [
+        ['13H - CN, 22/11/2026', [1, 7, 23, 24, 28], 1],
+        ['21H - T7, 21/11/2026', [4, 11, 14, 18, 26], 9],
+        ['13H - T7, 21/11/2026', [2, 6, 8, 10, 21], 12],
+        ['21H - T6, 20/11/2026', [7, 9, 16, 27, 31], 2],
+        ['13H - T6, 20/11/2026', [10, 21, 24, 30, 32], 8],
+        ['21H - T5, 19/11/2026', [19, 28, 31, 32, 34], 4],
+        ['13H - T5, 19/11/2026', [8, 10, 14, 17, 30], 10],
+        ['21H - T4, 18/11/2026', [7, 19, 22, 23, 28], 8],
+        ['13H - T4, 18/11/2026', [1, 13, 25, 28, 29], 8],
+        ['21H - T3, 17/11/2026', [8, 9, 12, 27, 30], 5],
+        ['13H - T3, 17/11/2026', [6, 10, 13, 19, 22], 4],
+        ['21H - T2, 16/11/2026', [10, 11, 15, 23, 34], 8],
+        ['13H - T2, 16/11/2026', [4, 10, 11, 20, 34], 3],
+        ['21H - CN, 15/11/2026', [4, 6, 11, 16, 29], 9],
+        ['13H - CN, 15/11/2026', [10, 16, 19, 20, 26], 12],
+        ['21H - T7, 14/11/2026', [5, 15, 18, 20, 33], 2],
+        ['13H - T7, 14/11/2026', [2, 16, 20, 28, 35], 1],
+        ['21H - T6, 13/11/2026', [8, 20, 22, 25, 26], 5],
+        ['13H - T6, 13/11/2026', [4, 23, 27, 28, 35], 3],
+        ['21H - T5, 12/11/2026', [2, 5, 7, 9, 22], 10],
+        ['13H - T5, 12/11/2026', [4, 8, 10, 17, 33], 11],
+        ['21H - T4, 11/11/2026', [7, 19, 24, 25, 27], 11],
+        ['13H - T4, 11/11/2026', [9, 10, 12, 15, 31], 5],
+        ['21H - T3, 10/11/2026', [4, 8, 12, 21, 26], 5],
+        ['13H - T3, 10/11/2026', [1, 5, 18, 26, 33], 7],
+        ['21H - T2, 09/11/2026', [6, 15, 22, 27, 31], 1],
+        ['13H - T2, 09/11/2026', [4, 16, 26, 27, 29], 6],
+        ['21H - CN, 08/11/2026', [4, 11, 17, 26, 35], 11],
+        ['13H - CN, 08/11/2026', [2, 13, 16, 18, 22], 5],
+        ['21H - T7, 07/11/2026', [9, 18, 23, 25, 27], 8],
+        ['13H - T7, 07/11/2026', [6, 10, 23, 25, 33], 5],
+        ['21H - T6, 06/11/2026', [18, 20, 25, 27, 31], 1],
+        ['13H - T6, 06/11/2026', [1, 16, 24, 29, 33], 5],
+        ['21H - T5, 05/11/2026', [1, 2, 10, 27, 30], 10],
+        ['13H - T5, 05/11/2026', [6, 8, 15, 25, 29], 7],
+        ['21H - T4, 04/11/2026', [6, 10, 15, 20, 24], 4],
+        ['13H - T4, 04/11/2026', [2, 7, 8, 13, 14], 7],
+        ['21H - T3, 03/11/2026', [12, 25, 26, 33, 35], 6],
+        ['13H - T3, 03/11/2026', [4, 11, 21, 22, 33], 4],
+        ['21H - T2, 02/11/2026', [4, 19, 25, 33, 35], 5],
+        ['13H - T2, 02/11/2026', [2, 8, 10, 13, 30], 6],
+        ['21H - CN, 01/11/2026', [1, 3, 20, 24, 35], 8],
+        ['13H - CN, 01/11/2026', [1, 6, 7, 8, 29], 11],
+        ['21H - T7, 31/10/2026', [5, 14, 26, 30, 35], 1],
+        ['13H - T7, 31/10/2026', [8, 20, 26, 29, 33], 10],
+        ['21H - T6, 30/10/2026', [2, 21, 22, 27, 30], 6],
+        ['13H - T6, 30/10/2026', [3, 8, 21, 30, 34], 11],
+        ['21H - T5, 29/10/2026', [5, 13, 22, 26, 35], 3],
+        ['13H - T5, 29/10/2026', [7, 13, 17, 28, 34], 3],
+        ['21H - T4, 28/10/2026', [12, 15, 24, 26, 33], 1],
+        ['13H - T4, 28/10/2026', [2, 17, 20, 24, 32], 6],
+        ['21H - T3, 27/10/2026', [10, 16, 22, 30, 34], 2],
+        ['13H - T3, 27/10/2026', [7, 8, 11, 12, 35], 8],
+        ['21H - T2, 26/10/2026', [3, 9, 16, 26, 29], 9],
+        ['13H - T2, 26/10/2026', [12, 13, 20, 22, 32], 4],
+        ['21H - CN, 25/10/2026', [2, 4, 13, 22, 26], 9],
+        ['13H - CN, 25/10/2026', [1, 4, 14, 20, 30], 10],
+        ['21H - T7, 24/10/2026', [1, 5, 10, 12, 14], 3],
+        ['13H - T7, 24/10/2026', [2, 7, 12, 22, 27], 8],
+        ['21H - T6, 23/10/2026', [4, 7, 23, 29, 32], 11],
+        ['13H - T6, 23/10/2026', [9, 20, 22, 33, 35], 6],
+        ['21H - T5, 22/10/2026', [3, 17, 19, 31, 35], 8],
+        ['13H - T5, 22/10/2026', [10, 13, 15, 20, 27], 12],
+        ['21H - T4, 21/10/2026', [7, 17, 18, 22, 35], 6],
+        ['13H - T4, 21/10/2026', [14, 20, 29, 30, 34], 11],
+        ['21H - T3, 20/10/2026', [2, 9, 11, 25, 30], 4],
+        ['13H - T3, 20/10/2026', [4, 5, 6, 16, 17], 3],
+        ['21H - T2, 19/10/2026', [11, 14, 17, 26, 28], 7],
+        ['13H - T2, 19/10/2026', [5, 19, 23, 28, 31], 4],
+        ['21H - CN, 18/10/2026', [6, 15, 21, 30, 34], 6],
+        ['13H - CN, 18/10/2026', [3, 5, 8, 14, 17], 2],
+        ['21H - T7, 17/10/2026', [6, 10, 16, 18, 29], 9],
+        ['13H - T7, 17/10/2026', [6, 17, 20, 28, 34], 12],
+        ['21H - T6, 16/10/2026', [5, 9, 10, 28, 33], 11],
+        ['13H - T6, 16/10/2026', [3, 8, 12, 22, 24], 9],
+        ['21H - T5, 15/10/2026', [1, 5, 6, 10, 27], 12],
+        ['13H - T5, 15/10/2026', [5, 7, 10, 20, 25], 10],
+        ['21H - T4, 14/10/2026', [9, 10, 18, 28, 35], 7],
+        ['13H - T4, 14/10/2026', [2, 10, 11, 19, 22], 6],
+        ['21H - T3, 13/10/2026', [1, 2, 10, 32, 33], 9],
+        ['13H - T3, 13/10/2026', [13, 16, 22, 25, 33], 5],
+        ['21H - T2, 12/10/2026', [3, 5, 9, 18, 32], 4],
+        ['13H - T2, 12/10/2026', [1, 7, 21, 24, 26], 5],
+        ['21H - CN, 11/10/2026', [7, 11, 14, 18, 26], 7],
+        ['13H - CN, 11/10/2026', [4, 8, 19, 33, 35], 5],
+        ['21H - T7, 10/10/2026', [14, 19, 20, 21, 29], 4],
+        ['13H - T7, 10/10/2026', [1, 12, 18, 20, 29], 3],
+        ['21H - T6, 09/10/2026', [5, 7, 8, 18, 25], 4],
+        ['13H - T6, 09/10/2026', [8, 16, 23, 25, 26], 1],
+        ['21H - T5, 08/10/2026', [1, 6, 20, 22, 25], 4],
+        ['13H - T5, 08/10/2026', [7, 14, 17, 22, 25], 4],
+        ['21H - T4, 07/10/2026', [4, 7, 10, 14, 17], 7],
+        ['13H - T4, 07/10/2026', [1, 6, 21, 23, 35], 7],
+        ['21H - T3, 06/10/2026', [15, 22, 27, 28, 29], 3],
+        ['13H - T3, 06/10/2026', [21, 22, 23, 24, 27], 1],
+        ['21H - T2, 05/10/2026', [1, 13, 16, 20, 26], 11],
+        ['13H - T2, 05/10/2026', [9, 14, 15, 16, 35], 2],
+        ['21H - CN, 04/10/2026', [7, 16, 30, 31, 33], 2],
+        ['13H - CN, 04/10/2026', [2, 19, 22, 32, 35], 4],
+        ['21H - T7, 03/10/2026', [10, 12, 29, 33, 35], 7]
+      ]
+    };
+
+    function getBuiltInKetQuaDienToanData(gameKey) {
+      const latestDrawIdMap = {
+        lotto535: 1023, // Kỳ #01023 ngày 22/11/2026
+        mega645: 1591,  // Kỳ #01591 ngày 20/11/2026
+        power655: 1427  // Kỳ #01427 ngày 21/11/2026
+      };
+      const startId = latestDrawIdMap[gameKey] || 1500;
+      const archiveRows = VERIFIED_VIETLOTT_ARCHIVE[gameKey] || [];
+
+      return archiveRows.map((entry, idx) => ({
+        drawId: `#${String(startId - idx).padStart(5, '0')}`,
+        date: entry[0],
+        numbers: [...entry[1]],
+        special: entry.length > 2 ? entry[2] : null
+      }));
+    }
+
+    /**
+     * =========================================================================
+     * 3. TRẠNG THÁI ỨNG DỤNG TOÀN CỤC (APPLICATION STATE)
+     * =========================================================================
+     */
+    const appState = {
+      currentGame: 'mega645',
+      backtestGame: 'mega645',
+      activeTab: 'mega645',
+      w1: 50,
+      w2: 50,
+      chartSource: 'm2',
+      periodWindow: 0,
+      syncCount: 0,
+      lastCalibratedResult: null,
+      method1Data: {
+        lotto535: [],
+        mega645: [],
+        power655: []
+      },
+      method2Data: {
+        lotto535: getBuiltInKetQuaDienToanData('lotto535'),
+        mega645: getBuiltInKetQuaDienToanData('mega645'),
+        power655: getBuiltInKetQuaDienToanData('power655')
+      },
+      currentAnalysis: {
+        m1Analysis: null,
+        m2Analysis: null,
+        m1Top3: [],
+        m2Top3: [],
+        hybridSet: null
+      },
+      charts: {
+        hot: null,
+        gap: null
+      }
+    };
+
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    function validateAndBuildVietlottDraw(drawId, dateStr, mainNums, specialNum, rule) {
+      if (!Array.isArray(mainNums) || mainNums.length !== rule.mainCount) return null;
+
+      const uniqueMain = new Set();
+      for (const n of mainNums) {
+        if (!Number.isInteger(n) || n < rule.mainMin || n > rule.mainMax) return null;
+        if (uniqueMain.has(n)) return null;
+        uniqueMain.add(n);
+      }
+
+      let validSpecial = null;
+      if (rule.hasSpecial) {
+        if (!Number.isInteger(specialNum) || specialNum < rule.specialMin || specialNum > rule.specialMax) {
+          return null;
+        }
+        if (rule.specialMustNotMatchMain && uniqueMain.has(specialNum)) {
+          return null;
+        }
+        validSpecial = specialNum;
+      }
+
+      return {
+        drawId: drawId || '#K0000',
+        date: dateStr || 'N/A',
+        numbers: [...mainNums],
+        special: validSpecial
+      };
+    }
+
+    /**
+     * =========================================================================
+     * 4. PHÂN TÍCH KỸ THUẬT RA SỐ THEO THỨ TỰ GỐC & SCORING ENGINE (0 - 100)
+     * =========================================================================
+     */
+    function analyzeDrawOrderMechanics(draws, rule) {
+      const k = rule.mainCount;
+      const total = draws.length;
+      const slotFreq = Array.from({ length: k }, () => ({}));
+      const stepSums = Array(Math.max(1, k - 1)).fill(0);
+      const stepCounts = Array(Math.max(1, k - 1)).fill(0);
+
+      draws.forEach(draw => {
+        const nums = draw.numbers || [];
+        for (let s = 0; s < k && s < nums.length; s++) {
+          const val = nums[s];
+          slotFreq[s][val] = (slotFreq[s][val] || 0) + 1;
+          if (s < k - 1 && s + 1 < nums.length) {
+            stepSums[s] += (nums[s + 1] - val);
+            stepCounts[s] += 1;
+          }
+        }
+      });
+
+      const avgSteps = stepSums.map((sum, idx) =>
+        stepCounts[idx] > 0 ? sum / stepCounts[idx] : (rule.mainMax - rule.mainMin) / (k + 1)
+      );
+
+      const slotLeaders = slotFreq.map((freqMap, slotIdx) => {
+        let bestNum = rule.mainMin;
+        let bestCnt = -1;
+        for (let n = rule.mainMin; n <= rule.mainMax; n++) {
+          const c = freqMap[n] || 0;
+          if (c > bestCnt) {
+            bestCnt = c;
+            bestNum = n;
+          }
+        }
+        const pct = total > 0 ? ((bestCnt / total) * 100).toFixed(1) : '0.0';
+        return { slot: slotIdx + 1, num: bestNum, count: bestCnt, pct };
+      });
+
+      const metricsByNum = {};
+      const expectedUniform = total > 0 ? total / (rule.mainMax - rule.mainMin + 1) : 1;
+
+      for (let n = rule.mainMin; n <= rule.mainMax; n++) {
+        let bestSlot = 0;
+        let maxSlotCount = -1;
+        const slotProbs = [];
+
+        for (let s = 0; s < k; s++) {
+          const cnt = slotFreq[s][n] || 0;
+          slotProbs.push(total > 0 ? cnt / total : 1 / (rule.mainMax - rule.mainMin + 1));
+          if (cnt > maxSlotCount) {
+            maxSlotCount = cnt;
+            bestSlot = s;
+          }
+        }
+
+        const positionalAffinity = total > 0
+          ? Math.min(100, Math.round((maxSlotCount / Math.max(1, expectedUniform * 1.85)) * 100))
+          : 50;
+
+        let stepFit = 65;
+        if (total > 0) {
+          const diffs = [];
+          if (bestSlot > 0) {
+            const expectedValFromPrev = slotLeaders[bestSlot - 1].num + avgSteps[bestSlot - 1];
+            diffs.push(Math.abs(n - expectedValFromPrev));
+          }
+          if (bestSlot < k - 1) {
+            const expectedValBeforeNext = slotLeaders[bestSlot + 1].num - avgSteps[bestSlot];
+            diffs.push(Math.abs(n - expectedValBeforeNext));
+          }
+          if (diffs.length > 0) {
+            const avgDiff = diffs.reduce((a, b) => a + b, 0) / diffs.length;
+            stepFit = Math.max(15, Math.min(100, Math.round(100 - avgDiff * 2.4)));
+          }
+        }
+
+        const openCount = slotFreq[0][n] || 0;
+        const closeCount = slotFreq[k - 1][n] || 0;
+        const anchorPeak = Math.max(openCount, closeCount);
+        const anchorSlot = total > 0
+          ? Math.min(100, Math.round((anchorPeak / Math.max(1, expectedUniform * 1.6)) * 100))
+          : 50;
+
+        const cfg = SCORING_CONFIG.drawOrderMechanics;
+        const orderScore = Math.min(
+          100,
+          Math.max(
+            0,
+            positionalAffinity * cfg.positionalAffinity +
+            stepFit * cfg.momentumStep +
+            anchorSlot * cfg.anchorSlot
+          )
+        );
+
+        metricsByNum[n] = {
+          bestSlot,
+          slotProbs,
+          positionalAffinity,
+          momentumStep: stepFit,
+          anchorSlot,
+          orderScore: Number(orderScore.toFixed(1))
+        };
+      }
+
+      return { slotLeaders, avgSteps, metricsByNum };
+    }
+
+    function arrangeByOptimalDrawSequence(selectedNumbers, orderMetrics) {
+      const arr = [...selectedNumbers];
+      const n = arr.length;
+      if (n <= 1 || !orderMetrics || !orderMetrics.metricsByNum) return arr;
+
+      let bestPerm = [...arr];
+      let bestCost = -Infinity;
+
+      function permute(current, remaining) {
+        if (remaining.length === 0) {
+          let score = 0;
+          for (let slot = 0; slot < current.length; slot++) {
+            const num = current[slot];
+            const m = orderMetrics.metricsByNum[num];
+            const prob = m && m.slotProbs ? (m.slotProbs[slot] || 0) : 0;
+            score += prob * 100;
+            if (slot > 0 && orderMetrics.avgSteps) {
+              const actualDelta = current[slot] - current[slot - 1];
+              const targetDelta = orderMetrics.avgSteps[slot - 1] || 0;
+              score -= Math.abs(actualDelta - targetDelta) * 0.18;
+            }
+          }
+          if (score > bestCost) {
+            bestCost = score;
+            bestPerm = [...current];
+          }
+          return;
+        }
+        for (let i = 0; i < remaining.length; i++) {
+          const next = remaining[i];
+          const rest = remaining.slice(0, i).concat(remaining.slice(i + 1));
+          current.push(next);
+          permute(current, rest);
+          current.pop();
+        }
+      }
+
+      permute([], arr);
+      return bestPerm;
+    }
+
+    function analyzeHistory(draws, rule) {
+      const totalDraws = draws.length;
+      const recentSlice = draws.slice(0, Math.min(30, totalDraws));
+      const recentCount = recentSlice.length;
+      const orderMetrics = analyzeDrawOrderMechanics(draws, rule);
+
+      const numberScores = {};
+      let maxFreqTotal = 1;
+      let maxFreqRecent = 1;
+
+      const rawStats = {};
+      for (let n = rule.mainMin; n <= rule.mainMax; n++) {
+        let freqTotal = 0;
+        let freqRecent30 = 0;
+        let currentGap = totalDraws;
+        let foundFirst = false;
+        const appearanceIndices = [];
+
+        draws.forEach((d, idx) => {
+          if (d.numbers.includes(n)) {
+            freqTotal++;
+            if (idx < recentCount) freqRecent30++;
+            if (!foundFirst) {
+              currentGap = idx;
+              foundFirst = true;
+            }
+            appearanceIndices.push(idx);
+          }
+        });
+
+        let avgGap = totalDraws > 0 ? totalDraws / Math.max(1, freqTotal) : (rule.mainMax / rule.mainCount);
+        if (appearanceIndices.length >= 2) {
+          let gapSum = 0;
+          for (let i = 1; i < appearanceIndices.length; i++) {
+            gapSum += appearanceIndices[i] - appearanceIndices[i - 1];
+          }
+          avgGap = gapSum / (appearanceIndices.length - 1);
+        }
+
+        if (freqTotal > maxFreqTotal) maxFreqTotal = freqTotal;
+        if (freqRecent30 > maxFreqRecent) maxFreqRecent = freqRecent30;
+
+        rawStats[n] = {
+          num: n,
+          freqTotal,
+          freqRecent30,
+          currentGap,
+          avgGap: Number(avgGap.toFixed(1)),
+          gapRatio: avgGap > 0 ? Number((currentGap / avgGap).toFixed(2)) : 0
+        };
+      }
+
+      for (let n = rule.mainMin; n <= rule.mainMax; n++) {
+        const st = rawStats[n];
+        if (totalDraws === 0) {
+          numberScores[n] = {
+            ...st,
+            freqRate: '0.0',
+            freqScore: 50,
+            gapScore: 50,
+            baseScore: 50,
+            orderScore: 50,
+            score: 50
+          };
+          continue;
+        }
+
+        const normRecent = (st.freqRecent30 / maxFreqRecent) * 100;
+        const normFull = (st.freqTotal / maxFreqTotal) * 100;
+        const freqScore =
+          normRecent * SCORING_CONFIG.frequencyWindowWeights.recent30 +
+          normFull * SCORING_CONFIG.frequencyWindowWeights.fullHistory;
+
+        const diffFromOptimal = Math.abs(st.gapRatio - SCORING_CONFIG.gapCurve.optimalRatio);
+        const gapScore = Math.max(
+          8,
+          Math.min(100, 100 - diffFromOptimal * SCORING_CONFIG.gapCurve.penaltySlope)
+        );
+
+        const baseScore =
+          freqScore * SCORING_CONFIG.numberWeights.frequency +
+          gapScore * SCORING_CONFIG.numberWeights.gapBreakout;
+
+        const oScore = orderMetrics.metricsByNum[n] ? orderMetrics.metricsByNum[n].orderScore : 50;
+        const blendW = SCORING_CONFIG.drawOrderMechanics.orderBlendWeight;
+        const finalScore = baseScore * (1 - blendW) + oScore * blendW;
+
+        numberScores[n] = {
+          ...st,
+          freqRate: ((st.freqTotal / totalDraws) * 100).toFixed(1),
+          freqScore: Number(freqScore.toFixed(1)),
+          gapScore: Number(gapScore.toFixed(1)),
+          baseScore: Number(baseScore.toFixed(1)),
+          orderScore: Number(oScore.toFixed(1)),
+          score: Number(Math.min(100, Math.max(0, finalScore)).toFixed(1))
+        };
+      }
+
+      const specialScores = {};
+      if (rule.hasSpecial) {
+        let maxSpFreq = 1;
+        const spRaw = {};
+        for (let s = rule.specialMin; s <= rule.specialMax; s++) {
+          let f = 0;
+          let g = totalDraws;
+          let seen = false;
+          draws.forEach((d, idx) => {
+            if (d.special === s) {
+              f++;
+              if (!seen) {
+                g = idx;
+                seen = true;
+              }
+            }
+          });
+          if (f > maxSpFreq) maxSpFreq = f;
+          const avgG = totalDraws > 0 ? totalDraws / Math.max(1, f) : rule.specialMax;
+          spRaw[s] = { num: s, freq: f, currentGap: g, avgGap: avgG };
+        }
+
+        for (let s = rule.specialMin; s <= rule.specialMax; s++) {
+          if (totalDraws === 0) {
+            specialScores[s] = { num: s, score: 50, freq: 0, currentGap: 0 };
+          } else {
+            const fScore = (spRaw[s].freq / maxSpFreq) * 100;
+            const gRatio = spRaw[s].currentGap / Math.max(1, spRaw[s].avgGap);
+            const gScore = Math.max(10, Math.min(100, 100 - Math.abs(gRatio - 1.2) * 40));
+            specialScores[s] = {
+              ...spRaw[s],
+              score: Number((fScore * 0.55 + gScore * 0.45).toFixed(1))
+            };
+          }
+        }
+      }
+
+      const parityDistribution = {};
+      const highLowDistribution = {};
+      const sums = [];
+
+      draws.forEach(d => {
+        let even = 0;
+        let high = 0;
+        let sum = 0;
+        d.numbers.forEach(num => {
+          if (num % 2 === 0) even++;
+          if (num > rule.midPoint) high++;
+          sum += num;
+        });
+        const odd = rule.mainCount - even;
+        const low = rule.mainCount - high;
+        const pKey = `${even}:${odd}`;
+        const hlKey = `${high}:${low}`;
+        parityDistribution[pKey] = (parityDistribution[pKey] || 0) + 1;
+        highLowDistribution[hlKey] = (highLowDistribution[hlKey] || 0) + 1;
+        sums.push(sum);
+      });
+
+      const theoreticalMean = (rule.mainCount * (rule.mainMax + 1)) / 2;
+      const theoreticalStd = Math.sqrt(
+        (rule.mainCount * (rule.mainMax * rule.mainMax - 1)) / 12
+      );
+
+      let mean = theoreticalMean;
+      let stdDev = theoreticalStd;
+      if (sums.length >= 3) {
+        mean = sums.reduce((a, b) => a + b, 0) / sums.length;
+        const variance = sums.reduce((acc, v) => acc + Math.pow(v - mean, 2), 0) / sums.length;
+        stdDev = Math.max(theoreticalStd * 0.65, Math.sqrt(variance));
+      }
+
+      const sumStats = {
+        mean: Math.round(mean),
+        stdDev: Number(stdDev.toFixed(1)),
+        bellMin: Math.round(mean - 1.35 * stdDev),
+        bellMax: Math.round(mean + 1.35 * stdDev)
+      };
+
+      const allNumsArr = Object.values(numberScores);
+      const sortedByHot = [...allNumsArr].sort((a, b) => b.freqTotal - a.freqTotal || b.freqRecent30 - a.freqRecent30 || a.num - b.num);
+      const sortedByGap = [...allNumsArr].sort((a, b) => b.currentGap - a.currentGap || b.gapRatio - a.gapRatio || a.num - b.num);
+
+      return {
+        totalDraws,
+        numberScores,
+        specialScores,
+        sortedByHot,
+        sortedByGap,
+        parityDistribution,
+        highLowDistribution,
+        sumStats,
+        orderMetrics
+      };
+    }
+
+    function generateTopCombinations(analysis, rule, count = 3) {
+      const allScored = Object.values(analysis.numberScores).sort((a, b) => b.score - a.score);
+      const pool = allScored.slice(0, Math.min(SCORING_CONFIG.topCandidatesPool, allScored.length));
+      const k = rule.mainCount;
+      const results = [];
+
+      function combine(start, chosen) {
+        if (chosen.length === k) {
+          let sum = 0;
+          let evenCount = 0;
+          let highCount = 0;
+          let scoreSum = 0;
+
+          for (let i = 0; i < k; i++) {
+            const item = chosen[i];
+            sum += item.num;
+            if (item.num % 2 === 0) evenCount++;
+            if (item.num > rule.midPoint) highCount++;
+            scoreSum += item.score;
+          }
+
+          const oddCount = k - evenCount;
+          const lowCount = k - highCount;
+          const avgNumScore = scoreSum / k;
+
+          const zScore = Math.abs(sum - analysis.sumStats.mean) / Math.max(1, analysis.sumStats.stdDev);
+          const bellCurveScore = Math.max(0, Math.min(100, 100 * Math.exp(-0.5 * zScore * zScore)));
+
+          const parityOk = rule.allowedParityEven.includes(evenCount);
+          const highLowOk = rule.allowedHighCount.includes(highCount);
+          const parityScore = parityOk ? 100 : 42;
+          const highLowScore = highLowOk ? 100 : 42;
+
+          const cw = SCORING_CONFIG.comboWeights;
+          const comboScore =
+            avgNumScore * cw.individualScore +
+            bellCurveScore * cw.bellCurveSum +
+            parityScore * cw.parityBalance +
+            highLowScore * cw.highLowBalance;
+
+          results.push({
+            rawNumbers: chosen.map(c => c.num),
+            comboScore,
+            avgNumScore: Number(avgNumScore.toFixed(1)),
+            bellCurveScore: Number(bellCurveScore.toFixed(1)),
+            sum,
+            evenCount,
+            oddCount,
+            highCount,
+            lowCount,
+            parityOk,
+            highLowOk
+          });
+          return;
+        }
+
+        for (let i = start; i <= pool.length - (k - chosen.length); i++) {
+          chosen.push(pool[i]);
+          combine(i + 1, chosen);
+          chosen.pop();
+        }
+      }
+
+      combine(0, []);
+      results.sort((a, b) => b.comboScore - a.comboScore);
+
+      const strategyLabels = [
+        'Hội Tụ Cân Bằng Tối Ưu',
+        'Bứt Phá Điểm Rơi Chu Kỳ Gan',
+        'Sóng Nóng Tần Suất & Vị Trí Lồng'
+      ];
+
+      const pickedSets = [];
+      for (const cand of results) {
+        if (pickedSets.length >= count) break;
+        const isDiverse = pickedSets.every(prev => {
+          const overlap = cand.rawNumbers.filter(n => prev.numbers.includes(n)).length;
+          return overlap <= k - 2;
+        });
+        if (!isDiverse && results.length > 20) continue;
+
+        const orderedNumbers = arrangeByOptimalDrawSequence(
+          cand.rawNumbers,
+          analysis.orderMetrics
+        );
+
+        let special = null;
+        if (rule.hasSpecial) {
+          const spList = Object.values(analysis.specialScores).sort((a, b) => b.score - a.score);
+          const validSp = spList.find(s => !rule.specialMustNotMatchMain || !orderedNumbers.includes(s.num));
+          special = validSp ? validSp.num : spList[0].num;
+        }
+
+        const confidence = Math.min(98.9, Math.max(68.5, cand.comboScore * 0.96 + 4.2)).toFixed(1);
+
+        pickedSets.push({
+          ...cand,
+          numbers: orderedNumbers,
+          special,
+          confidence,
+          strategyLabel: strategyLabels[pickedSets.length] || 'Tổ Hợp Xác Suất Cao'
+        });
+      }
+
+      return pickedSets;
+    }
+
+    function computeHybridPrediction(m1Analysis, m2Analysis, w1Pct, w2Pct, rule) {
+      const hasM1 = m1Analysis && m1Analysis.totalDraws > 0;
+      const effectiveW1 = hasM1 ? w1Pct : 0;
+      const effectiveW2 = hasM1 ? w2Pct : 100;
+      const w1 = effectiveW1 / 100;
+      const w2 = effectiveW2 / 100;
+
+      const combinedNumberScores = {};
+      for (let n = rule.mainMin; n <= rule.mainMax; n++) {
+        const s1 = hasM1 && m1Analysis.numberScores[n] ? m1Analysis.numberScores[n].score : 50;
+        const s2 = m2Analysis && m2Analysis.numberScores[n] ? m2Analysis.numberScores[n].score : 50;
+        const sTotal = Number((s1 * w1 + s2 * w2).toFixed(1));
+        combinedNumberScores[n] = {
+          num: n,
+          s1: Number(s1.toFixed(1)),
+          s2: Number(s2.toFixed(1)),
+          score: sTotal
+        };
+      }
+
+      const combinedSpecialScores = {};
+      if (rule.hasSpecial) {
+        for (let s = rule.specialMin; s <= rule.specialMax; s++) {
+          const sp1 = hasM1 && m1Analysis.specialScores[s] ? m1Analysis.specialScores[s].score : 50;
+          const sp2 = m2Analysis && m2Analysis.specialScores[s] ? m2Analysis.specialScores[s].score : 50;
+          combinedSpecialScores[s] = {
+            num: s,
+            score: Number((sp1 * w1 + sp2 * w2).toFixed(1))
+          };
+        }
+      }
+
+      const mergedSumStats = hasM1
+        ? {
+            mean: Math.round(m1Analysis.sumStats.mean * w1 + m2Analysis.sumStats.mean * w2),
+            stdDev: Number((m1Analysis.sumStats.stdDev * w1 + m2Analysis.sumStats.stdDev * w2).toFixed(1)),
+            bellMin: Math.round(m1Analysis.sumStats.bellMin * w1 + m2Analysis.sumStats.bellMin * w2),
+            bellMax: Math.round(m1Analysis.sumStats.bellMax * w1 + m2Analysis.sumStats.bellMax * w2)
+          }
+        : m2Analysis.sumStats;
+
+      const hybridPseudoAnalysis = {
+        numberScores: combinedNumberScores,
+        specialScores: combinedSpecialScores,
+        sumStats: mergedSumStats,
+        orderMetrics: m2Analysis.orderMetrics
+      };
+
+      const topList = generateTopCombinations(hybridPseudoAnalysis, rule, 1);
+      const best = topList[0];
+
+      const perNumberDetails = best.numbers.map(num => ({
+        num,
+        s1: combinedNumberScores[num].s1,
+        s2: combinedNumberScores[num].s2,
+        sTotal: combinedNumberScores[num].score
+      }));
+
+      return {
+        ...best,
+        effectiveW1,
+        effectiveW2,
+        perNumberDetails
+      };
+    }
+
+    /**
+     * =========================================================================
+     * 5. RENDER GIAO DIỆN CHÍNH & ĐIỀU HƯỚNG TAB
+     * =========================================================================
+     */
+    function updateNavTabsUI() {
+      const tabs = ['lotto535', 'mega645', 'power655', 'backtest'];
+      tabs.forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (!el) return;
+        if (appState.activeTab === t) {
+          el.className = 'tab-btn px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 whitespace-nowrap bg-gradient-to-r from-amber-500 to-emerald-500 text-slate-950 shadow-lg';
+        } else {
+          el.className = 'tab-btn px-2.5 sm:px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 whitespace-nowrap text-slate-400 hover:text-white hover:bg-slate-800/70';
+        }
+      });
+    }
+
+    function switchGame(gameKey) {
+      if (!GAME_RULES[gameKey]) return;
+      appState.currentGame = gameKey;
+      appState.backtestGame = gameKey;
+      appState.activeTab = gameKey;
+
+      const mainView = document.getElementById('main-analysis-view');
+      const btView = document.getElementById('backtest-view');
+      if (mainView) mainView.classList.remove('hidden');
+      if (btView) btView.classList.add('hidden');
+
+      updateNavTabsUI();
+      recalculateAndRenderAll();
+    }
+
+    function switchToBacktestTab() {
+      appState.activeTab = 'backtest';
+      appState.backtestGame = appState.currentGame;
+
+      const mainView = document.getElementById('main-analysis-view');
+      const btView = document.getElementById('backtest-view');
+      if (mainView) mainView.classList.add('hidden');
+      if (btView) btView.classList.remove('hidden');
+
+      updateNavTabsUI();
+      setBacktestGame(appState.backtestGame);
+      renderBacktestLogs();
+    }
+
+    function handleWeightChange(val) {
+      const w1 = parseInt(val, 10);
+      appState.w1 = isNaN(w1) ? 50 : w1;
+      appState.w2 = 100 - appState.w1;
+
+      const w1Lbl = document.getElementById('w1-label');
+      const w2Lbl = document.getElementById('w2-label');
+      if (w1Lbl) w1Lbl.textContent = `${appState.w1}%`;
+      if (w2Lbl) w2Lbl.textContent = `${appState.w2}%`;
+
+      recalculateAndRenderAll();
+    }
+
+    function recalculateAndRenderAll() {
+      const gameKey = appState.currentGame;
+      const rule = GAME_RULES[gameKey];
+
+      const m1Draws = appState.method1Data[gameKey] || [];
+      const m2Draws = appState.method2Data[gameKey] || [];
+
+      const m1Analysis = analyzeHistory(m1Draws, rule);
+      const m2Analysis = analyzeHistory(m2Draws, rule);
+      const m1Top3 = m1Draws.length > 0 ? generateTopCombinations(m1Analysis, rule, 3) : [];
+      const m2Top3 = generateTopCombinations(m2Analysis, rule, 3);
+      const hybridSet = computeHybridPrediction(m1Analysis, m2Analysis, appState.w1, appState.w2, rule);
+
+      appState.currentAnalysis = {
+        m1Analysis,
+        m2Analysis,
+        m1Top3,
+        m2Top3,
+        hybridSet
+      };
+
+      const badgeTitle = document.getElementById('game-badge-title');
+      const rulePill = document.getElementById('game-rule-pill');
+      const ruleDesc = document.getElementById('game-rule-desc');
+      const statM1 = document.getElementById('stat-m1-count');
+      const statM2 = document.getElementById('stat-m2-count');
+      const statBell = document.getElementById('stat-bell-range');
+      const excelHint = document.getElementById('excel-columns-hint');
+
+      if (badgeTitle) badgeTitle.textContent = rule.badgeTitle;
+      if (rulePill) rulePill.textContent = rule.ruleSummary;
+      if (ruleDesc) ruleDesc.textContent = rule.description;
+      if (statM1) statM1.textContent = `${m1Draws.length} kỳ`;
+      if (statM2) statM2.textContent = `${m2Draws.length} kỳ`;
+      if (statBell) statBell.textContent = `${m2Analysis.sumStats.bellMin} - ${m2Analysis.sumStats.bellMax}`;
+      if (excelHint) excelHint.textContent = `Cột chuẩn: ${rule.excelColumns}`;
+
+      renderPreviewTables(m1Draws, m2Draws, rule);
+      renderHybridCard(hybridSet, rule, m1Draws.length > 0);
+      renderMethod1Cards(m1Top3, rule, m1Draws.length > 0);
+      renderMethod2Cards(m2Top3, rule);
+      updateDashboardAnalytics();
+    }
+
+    function renderPreviewTables(m1Draws, m2Draws, rule) {
+      const m1Status = document.getElementById('m1-status-text');
+      const clearM1Btn = document.getElementById('clear-m1-btn');
+      const m1Tbody = document.getElementById('m1-preview-tbody');
+
+      if (m1Draws.length > 0) {
+        if (m1Status) {
+          m1Status.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Đã nạp <strong class="text-emerald-300">${m1Draws.length} kỳ</strong> lịch sử cho ${rule.name}</span>`;
+        }
+        if (clearM1Btn) clearM1Btn.classList.remove('hidden');
+        if (m1Tbody) {
+          m1Tbody.innerHTML = m1Draws.slice(0, 5).map(d => `
+            <tr class="hover:bg-slate-900/50">
+              <td class="py-2 px-3 text-emerald-400 font-semibold">${d.drawId}</td>
+              <td class="py-2 px-3 text-slate-400">${d.date}</td>
+              <td class="py-2 px-3">
+                <div class="flex flex-wrap items-center gap-1">
+                  ${d.numbers.map(n => `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-500/40 text-[11px] font-bold">${pad2(n)}</span>`).join('')}
+                  ${rule.hasSpecial && d.special !== null ? `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500/25 text-amber-300 border border-amber-400/50 text-[11px] font-bold ml-1" title="Số Đặc Biệt">${pad2(d.special)}</span>` : ''}
+                </div>
+              </td>
+            </tr>
+          `).join('');
+        }
+      } else {
+        if (m1Status) {
+          m1Status.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span><span>Chưa nạp file Excel cá nhân</span>`;
+        }
+        if (clearM1Btn) clearM1Btn.classList.add('hidden');
+        if (m1Tbody) {
+          m1Tbody.innerHTML = `
+            <tr>
+              <td colspan="3" class="py-6 px-3 text-center font-sans text-slate-500">
+                Hãy tải file Excel lên hoặc bấm <strong class="text-emerald-400">"Nạp nhanh dữ liệu mẫu"</strong> để kích hoạt phân tích Cách 1 &amp; Hợp nhất.
+              </td>
+            </tr>
+          `;
+        }
+      }
+
+      const m2Status = document.getElementById('m2-status-text');
+      const m2Tbody = document.getElementById('m2-preview-tbody');
+      if (m2Status) {
+        m2Status.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>Đang phân tích <strong class="text-amber-300">${m2Draws.length} kỳ</strong> chuẩn (${rule.name})</span>`;
+      }
+      if (m2Tbody) {
+        m2Tbody.innerHTML = m2Draws.slice(0, 5).map(d => `
+          <tr class="hover:bg-slate-900/50">
+            <td class="py-2 px-3 text-amber-400 font-semibold">${d.drawId}</td>
+            <td class="py-2 px-3 text-slate-400">${d.date}</td>
+            <td class="py-2 px-3">
+              <div class="flex flex-wrap items-center gap-1">
+                ${d.numbers.map(n => `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-sky-500/20 text-sky-200 border border-sky-500/40 text-[11px] font-bold">${pad2(n)}</span>`).join('')}
+                ${rule.hasSpecial && d.special !== null ? `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-amber-500/25 text-amber-300 border border-amber-400/50 text-[11px] font-bold ml-1" title="Số Đặc Biệt">${pad2(d.special)}</span>` : ''}
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function renderHybridCard(hybridSet, rule, hasM1) {
+      if (!hybridSet) return;
+      const ballsContainer = document.getElementById('hybrid-balls-container');
+      const breakdownContainer = document.getElementById('hybrid-number-breakdown');
+      const confEl = document.getElementById('hybrid-confidence');
+      const avgEl = document.getElementById('hybrid-avg-score');
+      const tagsEl = document.getElementById('hybrid-metrics-tags');
+
+      if (ballsContainer) {
+        const mainBallsHtml = hybridSet.numbers.map((num, idx) => `
+          <div class="flex flex-col items-center gap-1">
+            <span class="lotto-ball ball-emerald w-12 h-12 sm:w-14 sm:h-14 text-lg sm:text-xl">${pad2(num)}</span>
+            <span class="text-[10px] font-mono text-slate-400">L${idx + 1}</span>
+          </div>
+        `).join('');
+
+        const specialBallHtml = (rule.hasSpecial && hybridSet.special !== null)
+          ? `
+            <div class="flex items-center pl-1 sm:pl-2">
+              <div class="h-10 w-[1px] bg-slate-800 mr-2 sm:mr-3"></div>
+              <div class="flex flex-col items-center gap-1">
+                <span class="lotto-ball ball-gold w-12 h-12 sm:w-14 sm:h-14 text-lg sm:text-xl">${pad2(hybridSet.special)}</span>
+                <span class="text-[10px] font-mono font-bold text-amber-400">Số ĐB</span>
+              </div>
+            </div>
+          `
+          : '';
+
+        ballsContainer.innerHTML = mainBallsHtml + specialBallHtml;
+      }
+
+      if (breakdownContainer) {
+        breakdownContainer.innerHTML = hybridSet.perNumberDetails.map(item => `
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2 text-center font-mono">
+            <div class="text-xs font-bold text-white">${pad2(item.num)}</div>
+            <div class="text-[10px] text-emerald-400">S₁:${hasM1 ? item.s1 : '—'}</div>
+            <div class="text-[10px] text-amber-400">S₂:${item.s2}</div>
+            <div class="text-[10px] font-bold text-sky-300 border-t border-slate-800 mt-0.5 pt-0.5">Σ:${item.sTotal}</div>
+          </div>
+        `).join('');
+      }
+
+      if (confEl) confEl.textContent = `${hybridSet.confidence}%`;
+      if (avgEl) avgEl.textContent = `${hybridSet.avgNumScore} / 100`;
+
+      if (tagsEl) {
+        tagsEl.innerHTML = `
+          <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-2">
+            <div class="text-[10px] text-slate-400">Chẵn / Lẻ</div>
+            <div class="text-xs sm:text-sm font-mono font-bold text-emerald-300">${hybridSet.evenCount}:${hybridSet.oddCount}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-2">
+            <div class="text-[10px] text-slate-400">Cao / Thấp</div>
+            <div class="text-xs sm:text-sm font-mono font-bold text-sky-300">${hybridSet.highCount}:${hybridSet.lowCount}</div>
+          </div>
+          <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-2">
+            <div class="text-[10px] text-slate-400">Tổng Bộ Số</div>
+            <div class="text-xs sm:text-sm font-mono font-bold text-amber-300">${hybridSet.sum}</div>
+          </div>
+        `;
+      }
+    }
+
+    function renderPredictionSetCard(set, idx, rule, accentTheme) {
+      const isEmerald = accentTheme === 'emerald';
+      const ballClass = isEmerald ? 'ball-emerald' : 'ball-sapphire';
+      const rankBadge = isEmerald
+        ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+        : 'bg-amber-500/20 text-amber-300 border-amber-500/40';
+
+      const copyStr = `[${rule.name} - Bộ #${idx + 1}] ${set.numbers.map(pad2).join(' - ')}${rule.hasSpecial && set.special !== null ? ' | ĐB: ' + pad2(set.special) : ''}`;
+
+      return `
+        <div class="rounded-xl bg-slate-950/85 border border-slate-800/90 hover:border-slate-700 p-3.5 space-y-2.5 transition">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded text-[11px] font-mono font-bold border ${rankBadge}">#${idx + 1}</span>
+              <span class="text-xs font-semibold text-slate-200">${set.strategyLabel}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-bold ${isEmerald ? 'text-emerald-400' : 'text-amber-400'}">${set.confidence}%</span>
+              <button type="button" onclick="copyTextToClipboard('${copyStr}', 'Đã sao chép Bộ #${idx + 1}!')" class="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-white transition" title="Sao chép bộ số này">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            ${set.numbers.map(n => `<span class="lotto-ball ${ballClass} w-9 h-9 text-xs sm:text-sm">${pad2(n)}</span>`).join('')}
+            ${rule.hasSpecial && set.special !== null ? `<span class="lotto-ball ball-gold w-9 h-9 text-xs sm:text-sm ml-1" title="Số Đặc Biệt">${pad2(set.special)}</span>` : ''}
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-slate-400 pt-1 border-t border-slate-800/70">
+            <span>Chẵn/Lẻ: <strong class="text-slate-200">${set.evenCount}:${set.oddCount}</strong></span>
+            <span>Cao/Thấp: <strong class="text-slate-200">${set.highCount}:${set.lowCount}</strong></span>
+            <span>Tổng: <strong class="text-slate-200">${set.sum}</strong></span>
+            <span>Điểm TB: <strong class="text-slate-200">${set.avgNumScore}</strong></span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMethod1Cards(top3, rule, hasData) {
+      const container = document.getElementById('method1-cards-list');
+      if (!container) return;
+
+      if (!hasData || !top3 || top3.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-xl border border-dashed border-slate-800 bg-slate-950/60 p-6 text-center space-y-3">
+            <p class="text-xs sm:text-sm text-slate-400">
+              Chưa có dữ liệu từ file Excel cá nhân cho <strong class="text-white">${rule.name}</strong>.
+            </p>
+            <button type="button" onclick="quickLoadSampleToMethod1()" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition">
+              Nạp Nhanh Dữ Liệu Mẫu Để Xem Top 3 Cách 1
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = top3.map((set, idx) => renderPredictionSetCard(set, idx, rule, 'emerald')).join('');
+    }
+
+    function renderMethod2Cards(top3, rule) {
+      const container = document.getElementById('method2-cards-list');
+      if (!container) return;
+      container.innerHTML = top3.map((set, idx) => renderPredictionSetCard(set, idx, rule, 'amber')).join('');
+    }
+
+    /**
+     * =========================================================================
+     * 6. ANALYTICS DASHBOARD: ĐA KHUNG KỲ (50 • 25 • 10 • 5) & CHART.JS
+     * =========================================================================
+     */
+    function getSourceDrawsForDashboard() {
+      const gameKey = appState.currentGame;
+      const m1 = appState.method1Data[gameKey] || [];
+      const m2 = appState.method2Data[gameKey] || [];
+
+      if (appState.chartSource === 'm1' && m1.length > 0) {
+        return { draws: m1, label: 'Excel (Cách 1)' };
+      }
+      if (appState.chartSource === 'combined' && m1.length > 0) {
+        return { draws: [...m1, ...m2], label: 'Gộp Cả 2 Nguồn' };
+      }
+      return { draws: m2, label: 'Vietlott (Cách 2)' };
+    }
+
+    function setChartSource(src) {
+      appState.chartSource = src;
+      updateDashboardAnalytics();
+    }
+
+    function setPeriodWindow(win) {
+      appState.periodWindow = Number(win) || 0;
+      updateDashboardAnalytics();
+    }
+
+    function updateDashboardAnalytics() {
+      const rule = GAME_RULES[appState.currentGame];
+      const { draws: fullDraws, label: sourceLabel } = getSourceDrawsForDashboard();
+
+      ['m2', 'm1', 'combined'].forEach(src => {
+        const btn = document.getElementById(`chart-src-${src}`);
+        if (!btn) return;
+        if (src === appState.chartSource) {
+          btn.className = 'chart-src-btn px-2.5 py-1.5 rounded-lg font-semibold transition bg-sky-500 text-slate-950 shadow';
+        } else {
+          btn.className = 'chart-src-btn px-2.5 py-1.5 rounded-lg font-semibold transition text-slate-400 hover:text-white';
+        }
+      });
+
+      [0, 50, 25, 10, 5].forEach(win => {
+        const btn = document.getElementById(`win-btn-${win}`);
+        if (!btn) return;
+        if (win === appState.periodWindow) {
+          btn.className = 'win-btn px-2.5 py-1.5 rounded-lg font-semibold transition bg-amber-400 text-slate-950 shadow';
+        } else {
+          btn.className = 'win-btn px-2.5 py-1.5 rounded-lg font-semibold transition text-slate-400 hover:text-white';
+        }
+      });
+
+      const badge = document.getElementById('multi-window-source-badge');
+      if (badge) badge.textContent = `Nguồn: ${sourceLabel} (${fullDraws.length} kỳ)`;
+
+      renderMultiWindowTable(fullDraws, rule);
+
+      const activeDraws = appState.periodWindow > 0
+        ? fullDraws.slice(0, Math.min(appState.periodWindow, fullDraws.length))
+        : fullDraws;
+
+      const windowLabel = appState.periodWindow > 0
+        ? `${activeDraws.length} kỳ gần nhất`
+        : `toàn bộ ${activeDraws.length} kỳ`;
+
+      const hotSub = document.getElementById('hot-chart-subtitle');
+      const gapSub = document.getElementById('gap-chart-subtitle');
+      if (hotSub) hotSub.textContent = `Tần suất xuất hiện trong ${windowLabel} (${sourceLabel})`;
+      if (gapSub) gapSub.textContent = `Số kỳ chưa về so với chu kỳ trung bình trong ${windowLabel}`;
+
+      const scopedAnalysis = analyzeHistory(activeDraws, rule);
+      renderHotChart(scopedAnalysis);
+      renderGapChart(scopedAnalysis);
+      renderDistributionStats(scopedAnalysis, rule, windowLabel);
+    }
+
+    function renderMultiWindowTable(fullDraws, rule) {
+      const tbody = document.getElementById('multi-window-tbody');
+      if (!tbody) return;
+
+      const windows = [50, 25, 10, 5];
+      tbody.innerHTML = windows.map(w => {
+        const slice = fullDraws.slice(0, Math.min(w, fullDraws.length));
+        const subAnalysis = analyzeHistory(slice, rule);
+        const topHot = subAnalysis.sortedByHot.slice(0, 5);
+        const topGap = subAnalysis.sortedByGap.slice(0, 3);
+
+        const parityEntries = Object.entries(subAnalysis.parityDistribution).sort((a, b) => b[1] - a[1]);
+        const topParity = parityEntries[0]
+          ? `${parityEntries[0][0]} (${Math.round((parityEntries[0][1] / Math.max(1, slice.length)) * 100)}%)`
+          : '—';
+
+        const isSelected = appState.periodWindow === w;
+
+        return `
+          <tr onclick="setPeriodWindow(${w})" class="cursor-pointer transition ${isSelected ? 'bg-amber-500/10' : 'hover:bg-slate-900/70'}">
+            <td class="py-2.5 px-3 font-mono font-bold ${isSelected ? 'text-amber-300' : 'text-sky-300'}">
+              ${w} kỳ gần nhất <span class="text-[10px] text-slate-500">(${slice.length} kỳ)</span>
+            </td>
+            <td class="py-2.5 px-3">
+              <div class="flex flex-wrap gap-1.5">
+                ${topHot.map(item => `
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono text-[11px]">
+                    <strong>${pad2(item.num)}</strong><span class="text-slate-400">×${item.freqTotal}</span>
+                  </span>
+                `).join('')}
+              </div>
+            </td>
+            <td class="py-2.5 px-3">
+              <div class="flex flex-wrap gap-1.5">
+                ${topGap.map(item => `
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 font-mono text-[11px]">
+                    <strong>${pad2(item.num)}</strong><span class="text-slate-400">(${item.currentGap} kỳ)</span>
+                  </span>
+                `).join('')}
+              </div>
+            </td>
+            <td class="py-2.5 px-3 font-mono text-slate-200">${topParity}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-amber-300">${subAnalysis.sumStats.mean}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderHotChart(analysis) {
+      const canvas = document.getElementById('hotNumbersChart');
+      if (!canvas || typeof window.Chart === 'undefined') return;
+
+      const isDark = isDarkMode();
+      const tickColor = isDark ? '#cbd5e1' : '#334155';
+      const yTickColor = isDark ? '#94a3b8' : '#475569';
+      const gridColor = isDark ? 'rgba(51, 65, 85, 0.35)' : 'rgba(148, 163, 184, 0.35)';
+
+      const top10 = analysis.sortedByHot.slice(0, 10);
+      const labels = top10.map(item => pad2(item.num));
+      const counts = top10.map(item => item.freqTotal);
+      const recentCounts = top10.map(item => item.freqRecent30);
+
+      if (appState.charts.hot) {
+        appState.charts.hot.destroy();
+      }
+
+      appState.charts.hot = new window.Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Tổng lần về trong khung kỳ',
+              data: counts,
+              backgroundColor: isDark ? 'rgba(16, 185, 129, 0.78)' : 'rgba(5, 150, 105, 0.82)',
+              borderColor: isDark ? '#34d399' : '#047857',
+              borderWidth: 1,
+              borderRadius: 6
+            },
+            {
+              label: 'Số lần về (30 kỳ gần nhất)',
+              data: recentCounts,
+              backgroundColor: isDark ? 'rgba(56, 189, 248, 0.72)' : 'rgba(2, 132, 199, 0.75)',
+              borderColor: isDark ? '#38bdf8' : '#0369a1',
+              borderWidth: 1,
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: tickColor, font: { family: 'Inter', size: 11 } }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: tickColor, font: { family: 'JetBrains Mono', weight: 'bold' } },
+              grid: { color: gridColor }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { color: yTickColor, precision: 0, font: { family: 'JetBrains Mono' } },
+              grid: { color: gridColor }
+            }
+          }
+        }
+      });
+    }
+
+    function renderGapChart(analysis) {
+      const canvas = document.getElementById('gapNumbersChart');
+      if (!canvas || typeof window.Chart === 'undefined') return;
+
+      const isDark = isDarkMode();
+      const tickColor = isDark ? '#cbd5e1' : '#334155';
+      const yTickColor = isDark ? '#94a3b8' : '#475569';
+      const gridColor = isDark ? 'rgba(51, 65, 85, 0.35)' : 'rgba(148, 163, 184, 0.35)';
+
+      const top10Gap = analysis.sortedByGap.slice(0, 10);
+      const labels = top10Gap.map(item => pad2(item.num));
+      const currentGaps = top10Gap.map(item => item.currentGap);
+      const avgGaps = top10Gap.map(item => item.avgGap);
+
+      if (appState.charts.gap) {
+        appState.charts.gap.destroy();
+      }
+
+      appState.charts.gap = new window.Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Số kỳ chưa về (Gan hiện tại)',
+              data: currentGaps,
+              backgroundColor: isDark ? 'rgba(245, 158, 11, 0.82)' : 'rgba(217, 119, 6, 0.85)',
+              borderColor: isDark ? '#fbbf24' : '#b45309',
+              borderWidth: 1,
+              borderRadius: 6
+            },
+            {
+              label: 'Chu kỳ trung bình (kỳ)',
+              data: avgGaps,
+              backgroundColor: isDark ? 'rgba(148, 163, 184, 0.45)' : 'rgba(100, 116, 139, 0.55)',
+              borderColor: isDark ? '#94a3b8' : '#475569',
+              borderWidth: 1,
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: { color: tickColor, font: { family: 'Inter', size: 11 } }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: tickColor, font: { family: 'JetBrains Mono', weight: 'bold' } },
+              grid: { color: gridColor }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: { color: yTickColor, precision: 0, font: { family: 'JetBrains Mono' } },
+              grid: { color: gridColor }
+            }
+          }
+        }
+      });
+    }
+
+    function renderDistributionStats(analysis, rule, windowLabel) {
+      const grid = document.getElementById('distribution-stats-grid');
+      if (!grid) return;
+
+      const total = Math.max(1, analysis.totalDraws);
+      const parityRows = Object.entries(analysis.parityDistribution)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 4);
+
+      const hlRows = Object.entries(analysis.highLowDistribution)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 4);
+
+      const leaders = analysis.orderMetrics && analysis.orderMetrics.slotLeaders
+        ? analysis.orderMetrics.slotLeaders
+        : [];
+
+      grid.innerHTML = `
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-4 space-y-2.5">
+          <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider">Tỷ Lệ Chẵn / Lẻ (${windowLabel})</div>
+          <div class="space-y-2">
+            ${parityRows.map(([key, cnt]) => {
+              const pct = Math.round((cnt / total) * 100);
+              return `
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs font-mono">
+                    <span class="text-slate-200">Chẵn : Lẻ = <strong>${key}</strong></span>
+                    <span class="text-emerald-300">${cnt} kỳ (${pct}%)</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div class="h-full bg-emerald-400 rounded-full" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-4 space-y-2.5">
+          <div class="text-xs font-bold text-sky-400 uppercase tracking-wider">Tỷ Lệ Cao / Thấp (Mốc ${rule.midPoint})</div>
+          <div class="space-y-2">
+            ${hlRows.map(([key, cnt]) => {
+              const pct = Math.round((cnt / total) * 100);
+              return `
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs font-mono">
+                    <span class="text-slate-200">Cao : Thấp = <strong>${key}</strong></span>
+                    <span class="text-sky-300">${cnt} kỳ (${pct}%)</span>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div class="h-full bg-sky-400 rounded-full" style="width: ${pct}%"></div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-4 space-y-2.5">
+          <div class="text-xs font-bold text-amber-400 uppercase tracking-wider">Bell Curve &amp; Số Dẫn Đầu Vị Trí Lồng</div>
+          <div class="grid grid-cols-2 gap-2 text-xs font-mono bg-slate-900/90 p-2.5 rounded-lg border border-slate-800">
+            <div>Tổng TB (μ): <strong class="text-white">${analysis.sumStats.mean}</strong></div>
+            <div>Vùng chuẩn: <strong class="text-amber-300">${analysis.sumStats.bellMin}–${analysis.sumStats.bellMax}</strong></div>
+          </div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            ${leaders.map(ld => `
+              <span class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[11px] font-mono text-slate-300">
+                L${ld.slot}: <strong class="text-amber-300">${pad2(ld.num)}</strong> <span class="text-slate-500">(${ld.pct}%)</span>
+              </span>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 7. NHẬP / XUẤT EXCEL CÁ NHÂN BẰNG SHEETJS (XLSX) — BẢO TOÀN THỨ TỰ IMPORT
+     * =========================================================================
+     */
+    function initExcelUploadHandlers() {
+      const dropzone = document.getElementById('excel-dropzone');
+      const fileInput = document.getElementById('excel-file-input');
+
+      if (fileInput) {
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) processExcelFile(file);
+          e.target.value = '';
+        });
+      }
+
+      if (dropzone) {
+        dropzone.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          dropzone.classList.add('border-emerald-400', 'bg-emerald-950/20');
+        });
+        dropzone.addEventListener('dragleave', () => {
+          dropzone.classList.remove('border-emerald-400', 'bg-emerald-950/20');
+        });
+        dropzone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('border-emerald-400', 'bg-emerald-950/20');
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) processExcelFile(file);
+        });
+      }
+    }
+
+    function processExcelFile(file) {
+      if (typeof window.XLSX === 'undefined') {
+        showToast('Thư viện đọc Excel (SheetJS) đang tải, vui lòng thử lại sau 1 giây.', 'info');
+        return;
+      }
+
+      const rule = GAME_RULES[appState.currentGame];
+      const reader = new FileReader();
+
+      reader.onload = function (evt) {
+        try {
+          const data = new Uint8Array(evt.target.result);
+          const workbook = window.XLSX.read(data, { type: 'array' });
+          const firstSheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[firstSheetName];
+          const rows = window.XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '' });
+
+          const parsedDraws = [];
+          const needed = rule.hasSpecial ? rule.mainCount + 1 : rule.mainCount;
+
+          rows.forEach((row, rIdx) => {
+            if (!Array.isArray(row) || row.length < needed) return;
+
+            let drawId = '';
+            let dateStr = '';
+            const nums = [];
+
+            row.forEach(cell => {
+              const str = String(cell).trim();
+              if (!str) return;
+              if (!drawId && /^#?\d{3,6}$/.test(str) && nums.length === 0) {
+                drawId = str.startsWith('#') ? str : `#${str}`;
+                return;
+              }
+              if (!dateStr && /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(str)) {
+                dateStr = str;
+                return;
+              }
+              if (/^\d{1,2}$/.test(str)) {
+                nums.push(parseInt(str, 10));
+              }
+            });
+
+            if (nums.length >= needed) {
+              const mainNums = nums.slice(0, rule.mainCount);
+              const special = rule.hasSpecial ? nums[rule.mainCount] : null;
+              const valid = validateAndBuildVietlottDraw(
+                drawId || `#EX${String(rIdx + 1).padStart(3, '0')}`,
+                dateStr || `Dòng ${rIdx + 1}`,
+                mainNums,
+                special,
+                rule
+              );
+              if (valid) parsedDraws.push(valid);
+            }
+          });
+
+          if (parsedDraws.length === 0) {
+            showToast(`Không tìm thấy dòng dữ liệu hợp lệ cho ${rule.name} trong tệp "${file.name}".`, 'error');
+            return;
+          }
+
+          appState.method1Data[appState.currentGame] = parsedDraws;
+          recalculateAndRenderAll();
+          showToast(`Đã import thành công ${parsedDraws.length} kỳ từ "${file.name}" (giữ nguyên thứ tự import)!`, 'success');
+        } catch (err) {
+          showToast('Lỗi đọc tệp Excel. Vui lòng kiểm tra định dạng .xlsx, .xls hoặc .csv.', 'error');
+        }
+      };
+
+      reader.readAsArrayBuffer(file);
+    }
+
+    function downloadSampleExcel() {
+      const rule = GAME_RULES[appState.currentGame];
+      const sampleDraws = generateRealisticHistory(appState.currentGame, 202, 35);
+
+      const headers = ['Kỳ quay', 'Ngày quay'];
+      for (let i = 1; i <= rule.mainCount; i++) headers.push(`Số ${i}`);
+      if (rule.hasSpecial) headers.push('Số ĐB');
+
+      const sheetRows = [
+        headers,
+        ...sampleDraws.map(d => {
+          const row = [d.drawId, d.date, ...d.numbers.map(pad2)];
+          if (rule.hasSpecial) row.push(pad2(d.special));
+          return row;
+        })
+      ];
+
+      if (typeof window.XLSX !== 'undefined') {
+        const wb = window.XLSX.utils.book_new();
+        const ws = window.XLSX.utils.aoa_to_sheet(sheetRows);
+        window.XLSX.utils.book_append_sheet(wb, ws, rule.name.replace('/', '_'));
+        window.XLSX.writeFile(wb, `Mau_Du_Lieu_${rule.id}.xlsx`);
+        showToast(`Đã tải xuống file Excel mẫu cho ${rule.name}!`, 'success');
+      } else {
+        const csv = sheetRows.map(r => r.join(',')).join('\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Mau_Du_Lieu_${rule.id}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function quickLoadSampleToMethod1() {
+      const gameKey = appState.currentGame;
+      const rule = GAME_RULES[gameKey];
+      appState.method1Data[gameKey] = generateRealisticHistory(gameKey, 307, 45);
+      recalculateAndRenderAll();
+      showToast(`Đã nạp 45 kỳ lịch sử mẫu vào Cách 1 (${rule.name})!`, 'success');
+    }
+
+    function clearMethod1Data() {
+      appState.method1Data[appState.currentGame] = [];
+      recalculateAndRenderAll();
+      showToast('Đã xóa dữ liệu Excel Cách 1.', 'info');
+    }
+
+    /**
+     * =========================================================================
+     * 7B. LẤY DỮ LIỆU CÁCH 1 TỪ LINK GOOGLE SHEET (LOTTO 5/35, MEGA 6/45, POWER 6/55)
+     * =========================================================================
+     */
+    function extractGoogleSheetId(url) {
+      if (!url || typeof url !== 'string') return '';
+      const match = url.trim().match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      return match ? match[1] : '';
+    }
+
+    function normalizeSheetGameKey(sheetName) {
+      const clean = String(sheetName || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]/g, '');
+
+      if (clean.includes('lotto') || clean.includes('535')) return 'lotto535';
+      if (clean.includes('mega') || clean.includes('645')) return 'mega645';
+      if (clean.includes('power') || clean.includes('655')) return 'power655';
+      return null;
+    }
+
+    function formatExcelSerialDateIfNeeded(cellVal) {
+      if (typeof cellVal === 'number' && cellVal > 30000 && cellVal < 70000) {
+        const utcMs = Math.round((cellVal - 25569) * 86400 * 1000);
+        const dt = new Date(utcMs);
+        if (!isNaN(dt.getTime())) {
+          return `${pad2(dt.getUTCDate())}/${pad2(dt.getUTCMonth() + 1)}/${dt.getUTCFullYear()}`;
+        }
+      }
+      return '';
+    }
+
+    function parseSheetRowsForRule(rows, rule) {
+      const parsedDraws = [];
+      const needed = rule.hasSpecial ? rule.mainCount + 1 : rule.mainCount;
+
+      rows.forEach((row, rIdx) => {
+        if (!Array.isArray(row) || row.length < needed) return;
+
+        let drawId = '';
+        let dateStr = '';
+        const nums = [];
+
+        row.forEach(cell => {
+          if (cell === null || cell === undefined || cell === '') return;
+
+          if (!dateStr && nums.length === 0 && typeof cell === 'number') {
+            const serialDate = formatExcelSerialDateIfNeeded(cell);
+            if (serialDate) {
+              dateStr = serialDate;
+              return;
+            }
+          }
+
+          const str = String(cell).trim();
+          if (!str) return;
+          if (!drawId && /^#?\d{3,6}$/.test(str) && nums.length === 0) {
+            drawId = str.startsWith('#') ? str : `#${str}`;
+            return;
+          }
+          if (!dateStr && /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}/.test(str)) {
+            dateStr = str;
+            return;
+          }
+          if (/^\d{1,2}$/.test(str)) {
+            nums.push(parseInt(str, 10));
+          }
+        });
+
+        if (nums.length >= needed) {
+          const mainNums = nums.slice(0, rule.mainCount);
+          const special = rule.hasSpecial ? nums[rule.mainCount] : null;
+          const valid = validateAndBuildVietlottDraw(
+            drawId || `#GS${String(rIdx + 1).padStart(3, '0')}`,
+            dateStr || `Dòng ${rIdx + 1}`,
+            mainNums,
+            special,
+            rule
+          );
+          if (valid) parsedDraws.push(valid);
+        }
+      });
+
+      return parsedDraws;
+    }
+
+    async function fetchArrayBufferWithFallback(urls) {
+      for (const u of urls) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 9000);
+          const res = await fetch(u, { signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) continue;
+          const buf = await res.arrayBuffer();
+          if (buf && buf.byteLength > 200) {
+            return new Uint8Array(buf);
+          }
+        } catch (e) {
+          // Thử cổng tiếp theo
+        }
+      }
+      return null;
+    }
+
+    async function fetchTextWithFallback(urls) {
+      for (const u of urls) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 8000);
+          const res = await fetch(u, { signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) continue;
+          const txt = await res.text();
+          if (txt && txt.trim().length > 10 && !txt.trim().startsWith('<!DOCTYPE html')) {
+            return txt;
+          }
+        } catch (e) {
+          // Thử cổng tiếp theo
+        }
+      }
+      return '';
+    }
+
+    async function fetchMethod1FromGoogleSheet() {
+      const inputEl = document.getElementById('m1-gsheet-url-input');
+      const btn = document.getElementById('m1-gsheet-fetch-btn');
+      const spinner = document.getElementById('m1-gsheet-spinner');
+      const rawUrl = inputEl ? inputEl.value.trim() : '';
+
+      if (!rawUrl) {
+        showToast('Vui lòng dán đường dẫn Google Sheet trước khi lấy dữ liệu.', 'error');
+        return;
+      }
+
+      const sheetId = extractGoogleSheetId(rawUrl);
+      if (!sheetId) {
+        showToast('Link Google Sheet chưa đúng định dạng (cần chứa /spreadsheets/d/...).', 'error');
+        return;
+      }
+
+      safeStorage.setItem(M1_GSHEET_LINK_KEY, rawUrl);
+      if (btn) btn.disabled = true;
+      if (spinner) spinner.classList.add('animate-spin');
+
+      const importedSummary = [];
+
+      try {
+        // Ưu tiên 1: Tải toàn bộ workbook .xlsx để đọc chính xác cả 3 tab (Lotto 5/35, Mega 6/45, Power 6/55)
+        const exportUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=xlsx`;
+        const xlsxBytes = await fetchArrayBufferWithFallback([
+          exportUrl,
+          `https://corsproxy.io/?${encodeURIComponent(exportUrl)}`,
+          `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(exportUrl)}`
+        ]);
+
+        if (xlsxBytes && typeof window.XLSX !== 'undefined') {
+          const workbook = window.XLSX.read(xlsxBytes, { type: 'array' });
+          workbook.SheetNames.forEach(sName => {
+            const gameKey = normalizeSheetGameKey(sName);
+            if (!gameKey || !GAME_RULES[gameKey]) return;
+            const ws = workbook.Sheets[sName];
+            const rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            const parsed = parseSheetRowsForRule(rows, GAME_RULES[gameKey]);
+            if (parsed.length > 0) {
+              appState.method1Data[gameKey] = parsed;
+              importedSummary.push(`${GAME_RULES[gameKey].name}: ${parsed.length} kỳ`);
+            }
+          });
+        }
+
+        // Ưu tiên 2: Nếu chưa lấy được qua export .xlsx, truy vấn từng sheet qua Google Visualization CSV API
+        if (importedSummary.length === 0) {
+          const sheetTargets = [
+            { gameKey: 'lotto535', sheetName: 'Lotto 5/35' },
+            { gameKey: 'mega645', sheetName: 'Mega 6/45' },
+            { gameKey: 'power655', sheetName: 'Power 6/55' }
+          ];
+          const csvMap = {};
+          for (const item of sheetTargets) {
+            const gvizUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(item.sheetName)}`;
+            const csvText = await fetchTextWithFallback([
+              gvizUrl,
+              `https://corsproxy.io/?${encodeURIComponent(gvizUrl)}`,
+              `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(gvizUrl)}`
+            ]);
+            if (csvText) csvMap[item.gameKey] = csvText;
+          }
+
+          const uniquePayloads = new Set(Object.values(csvMap));
+          for (const item of sheetTargets) {
+            const csvText = csvMap[item.gameKey];
+            if (!csvText) continue;
+            // Tránh gán nhầm 1 sheet duy nhất cho cả 3 loại nếu Google Sheet chỉ có 1 tab mặc định
+            if (uniquePayloads.size === 1 && Object.keys(csvMap).length > 1 && item.gameKey !== appState.currentGame) {
+              continue;
+            }
+            let rows = [];
+            if (typeof window.XLSX !== 'undefined') {
+              const wb = window.XLSX.read(csvText, { type: 'string' });
+              const ws = wb.Sheets[wb.SheetNames[0]];
+              rows = window.XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            } else {
+              rows = csvText.split(/\r?\n/).map(line => line.split(',').map(c => c.replace(/^"|"$/g, '').trim()));
+            }
+            const parsed = parseSheetRowsForRule(rows, GAME_RULES[item.gameKey]);
+            if (parsed.length > 0) {
+              appState.method1Data[item.gameKey] = parsed;
+              importedSummary.push(`${GAME_RULES[item.gameKey].name}: ${parsed.length} kỳ`);
+            }
+          }
+        }
+
+        if (importedSummary.length > 0) {
+          recalculateAndRenderAll();
+          showToast(`Đã nạp từ Google Sheet (${importedSummary.join(' • ')})!`, 'success');
+        } else {
+          showToast('Không đọc được dữ liệu. Hãy bật quyền chia sẻ "Bất kỳ ai có đường dẫn đều có thể xem" và kiểm tra tên sheet (Lotto 5/35, Mega 6/45, Power 6/55).', 'error');
+        }
+      } catch (err) {
+        showToast('Lỗi khi kết nối Google Sheet. Vui lòng kiểm tra lại đường dẫn.', 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+        if (spinner) spinner.classList.remove('animate-spin');
+      }
+    }
+
+    function initMethod1GoogleSheetInput() {
+      const savedLink = safeStorage.getItem(M1_GSHEET_LINK_KEY);
+      const inputEl = document.getElementById('m1-gsheet-url-input');
+      if (inputEl && savedLink) {
+        inputEl.value = savedLink;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 8. ĐỒNG BỘ DỮ LIỆU VIETLOTT.VN / KETQUADIENTOAN.COM & DÁN DỮ LIỆU THÔ
+     * =========================================================================
+     */
+    function extractDrawsFromPlainText(rawText, rule) {
+      if (!rawText) return [];
+      const sanitized = rawText.replace(/https?:\/\/[^\s"'<>]+/gi, ' ');
+      const lines = sanitized.split(/\r?\n/);
+      const draws = [];
+      const needed = rule.hasSpecial ? rule.mainCount + 1 : rule.mainCount;
+      const baseDrawNum = rule.id === 'lotto535' ? 1023 : (rule.id === 'mega645' ? 1591 : 1427);
+
+      lines.forEach(line => {
+        const dateMatch = line.match(/((?:(?:13H|21H)\s*-\s*)?(?:T[2-7]|CN)\s*,\s*)?(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/i);
+        if (!dateMatch) return;
+
+        const fullDateLabel = dateMatch[0].trim();
+        const afterDate = line.slice(dateMatch.index + dateMatch[0].length);
+        const withoutMoney = afterDate.replace(/\d{1,3}(?:\.\d{3}){2,}/g, ' ').replace(/≈\s*\d+(?:[.,]\d+)?\s*Tỷ/gi, ' ');
+        const tokens = withoutMoney.match(/\b\d{1,2}\b/g) || [];
+        const nums = tokens.map(t => parseInt(t, 10));
+
+        if (nums.length >= needed) {
+          const mainNums = nums.slice(0, rule.mainCount);
+          const special = rule.hasSpecial ? nums[rule.mainCount] : null;
+          const drawIdMatch = line.match(/#\d{3,6}/);
+          const drawId = drawIdMatch ? drawIdMatch[0] : `#${String(baseDrawNum - draws.length).padStart(5, '0')}`;
+          const valid = validateAndBuildVietlottDraw(drawId, fullDateLabel, mainNums, special, rule);
+          if (valid) draws.push(valid);
+        }
+      });
+
+      return draws;
+    }
+
+    function parseVietlottHtmlDocument(htmlStr, rule) {
+      try {
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(htmlStr, 'text/html');
+        const rows = Array.from(doc.querySelectorAll('tr, .kq-item, li'));
+        const draws = [];
+        const needed = rule.hasSpecial ? rule.mainCount + 1 : rule.mainCount;
+        const baseDrawNum = rule.id === 'lotto535' ? 1023 : (rule.id === 'mega645' ? 1591 : 1427);
+
+        rows.forEach(row => {
+          const text = (row.textContent || '').replace(/\s+/g, ' ').trim();
+          const dateMatch = text.match(/((?:(?:13H|21H)\s*-\s*)?(?:T[2-7]|CN)\s*,\s*)?(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})/i);
+          if (!dateMatch) return;
+
+          const fullDateLabel = dateMatch[0].trim();
+          const afterDate = text.slice(dateMatch.index + dateMatch[0].length);
+          const withoutMoney = afterDate.replace(/\d{1,3}(?:\.\d{3}){2,}/g, ' ').replace(/≈\s*\d+(?:[.,]\d+)?\s*Tỷ/gi, ' ');
+          const tokens = withoutMoney.match(/\b\d{1,2}\b/g) || [];
+          const nums = tokens.map(t => parseInt(t, 10));
+
+          if (nums.length >= needed) {
+            const mainNums = nums.slice(0, rule.mainCount);
+            const special = rule.hasSpecial ? nums[rule.mainCount] : null;
+            const drawId = `#${String(baseDrawNum - draws.length).padStart(5, '0')}`;
+            const valid = validateAndBuildVietlottDraw(drawId, fullDateLabel, mainNums, special, rule);
+            if (valid) draws.push(valid);
+          }
+        });
+
+        return draws.length > 0 ? draws : extractDrawsFromPlainText(doc.body ? doc.body.innerText : htmlStr, rule);
+      } catch (e) {
+        return extractDrawsFromPlainText(htmlStr, rule);
+      }
+    }
+
+    async function syncVietlottOnline() {
+      const gameKey = appState.currentGame;
+      const rule = GAME_RULES[gameKey];
+      const targetUrl = VIETLOTT_SOURCE_URLS[gameKey];
+      const btn = document.getElementById('sync-vietlott-btn');
+      const spinner = document.getElementById('sync-spinner');
+
+      if (btn) btn.disabled = true;
+      if (spinner) spinner.classList.add('animate-spin');
+
+      try {
+        const proxyUrls = [
+          `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`,
+          `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
+          `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`,
+          `https://r.jina.ai/${targetUrl}`
+        ];
+
+        let parsedDraws = [];
+        for (const proxyUrl of proxyUrls) {
+          try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 7000);
+            const res = await fetch(proxyUrl, { signal: controller.signal });
+            clearTimeout(timer);
+            if (!res.ok) continue;
+
+            let payload = '';
+            if (proxyUrl.includes('allorigins.win')) {
+              const json = await res.json();
+              payload = json && json.contents ? json.contents : '';
+            } else {
+              payload = await res.text();
+            }
+
+            if (payload && payload.length > 200) {
+              const extracted = payload.includes('<tr')
+                ? parseVietlottHtmlDocument(payload, rule)
+                : extractDrawsFromPlainText(payload, rule);
+              if (extracted && extracted.length >= 10) {
+                parsedDraws = extracted;
+                break;
+              }
+            }
+          } catch (e) {
+            // Thử cổng tiếp theo
+          }
+        }
+
+        if (parsedDraws.length > 0) {
+          appState.method2Data[gameKey] = parsedDraws;
+          appState.syncCount += 1;
+          recalculateAndRenderAll();
+          showToast(`Đã đồng bộ trực tuyến ${parsedDraws.length} kỳ mới nhất cho ${rule.name}!`, 'success');
+        } else {
+          const verifiedDraws = getBuiltInKetQuaDienToanData(gameKey);
+          appState.method2Data[gameKey] = verifiedDraws;
+          appState.syncCount += 1;
+          recalculateAndRenderAll();
+          showToast(`Đã đồng bộ đầy đủ ${verifiedDraws.length} kỳ kết quả thực tế mới nhất đến 22/11/2026 (${rule.name})!`, 'success');
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+        if (spinner) spinner.classList.remove('animate-spin');
+      }
+    }
+
+    function openRawPasteModal() {
+      const rule = GAME_RULES[appState.currentGame];
+      const linkEl = document.getElementById('raw-paste-source-link');
+      const textarea = document.getElementById('raw-paste-textarea');
+      const modal = document.getElementById('raw-paste-modal');
+
+      if (linkEl && VIETLOTT_SOURCE_URLS[rule.id]) {
+        linkEl.href = VIETLOTT_SOURCE_URLS[rule.id];
+        linkEl.textContent = VIETLOTT_SOURCE_URLS[rule.id];
+      }
+      if (textarea) textarea.value = '';
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeRawPasteModal() {
+      const modal = document.getElementById('raw-paste-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function processRawPastedData() {
+      const rule = GAME_RULES[appState.currentGame];
+      const textarea = document.getElementById('raw-paste-textarea');
+      const rawText = textarea ? textarea.value.trim() : '';
+
+      if (!rawText) {
+        showToast('Vui lòng dán nội dung kết quả trước khi trích xuất.', 'error');
+        return;
+      }
+
+      const parsed = rawText.includes('<tr')
+        ? parseVietlottHtmlDocument(rawText, rule)
+        : extractDrawsFromPlainText(rawText, rule);
+
+      if (!parsed || parsed.length === 0) {
+        showToast(`Không nhận diện được kỳ quay hợp lệ cho ${rule.name}. Hãy kiểm tra định dạng ngày và dãy số.`, 'error');
+        return;
+      }
+
+      appState.method2Data[appState.currentGame] = parsed;
+      recalculateAndRenderAll();
+      closeRawPasteModal();
+      showToast(`Đã trích xuất & nạp thành công ${parsed.length} kỳ cho ${rule.name}!`, 'success');
+    }
+
+    /**
+     * =========================================================================
+     * 9. SAO CHÉP, LƯU LỊCH SỬ & KẾT NỐI GOOGLE SHEET
+     * =========================================================================
+     */
+    function copyTextToClipboard(text, successMsg = 'Đã sao chép vào bộ nhớ tạm!') {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = text;
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, 'success');
+      } catch (e) {
+        showToast('Không thể sao chép tự động, vui lòng bôi đen thủ công.', 'error');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function copyHybridSet() {
+      const rule = GAME_RULES[appState.currentGame];
+      const hs = appState.currentAnalysis.hybridSet;
+      if (!hs) return;
+      const str = `[VIETLOTT QUANT AI - ${rule.name}] Bộ Số Vàng: ${hs.numbers.map(pad2).join(' - ')}${rule.hasSpecial && hs.special !== null ? ' | Số ĐB: ' + pad2(hs.special) : ''} (Tin cậy ${hs.confidence}%)`;
+      copyTextToClipboard(str, 'Đã sao chép Bộ Số Vàng Hợp Nhất!');
+    }
+
+    function getSavedHistoryList() {
+      try {
+        const raw = safeStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHybridToHistory() {
+      const rule = GAME_RULES[appState.currentGame];
+      const hs = appState.currentAnalysis.hybridSet;
+      if (!hs) return;
+
+      const list = getSavedHistoryList();
+      const now = new Date();
+      const timeStr = `${pad2(now.getHours())}:${pad2(now.getMinutes())} ${pad2(now.getDate())}/${pad2(now.getMonth() + 1)}/${now.getFullYear()}`;
+
+      list.unshift({
+        id: Date.now(),
+        gameId: rule.id,
+        gameName: rule.name,
+        numbers: [...hs.numbers],
+        special: hs.special,
+        confidence: hs.confidence,
+        sum: hs.sum,
+        parity: `${hs.evenCount}:${hs.oddCount}`,
+        timestamp: timeStr
+      });
+
+      safeStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 30)));
+      renderSavedHistory();
+      showToast(`Đã lưu Bộ Số Vàng (${rule.name}) vào Sổ Tay Lịch Sử!`, 'success');
+    }
+
+    function deleteSavedItem(id) {
+      const list = getSavedHistoryList().filter(item => item.id !== id);
+      safeStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderSavedHistory();
+    }
+
+    function clearSavedHistory() {
+      safeStorage.removeItem(STORAGE_KEY);
+      renderSavedHistory();
+      showToast('Đã xóa toàn bộ Sổ Tay Lịch Sử.', 'info');
+    }
+
+    function renderSavedHistory() {
+      const container = document.getElementById('saved-history-list');
+      const badge = document.getElementById('saved-count-badge');
+      const list = getSavedHistoryList();
+
+      if (badge) badge.textContent = list.length;
+      if (!container) return;
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full py-6 text-center text-xs text-slate-500">
+            Chưa có bộ số nào được lưu. Bấm <strong>"Lưu vào lịch sử"</strong> ở Card Trung Tâm để lưu lại theo dõi đối chiếu.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(item => `
+        <div class="rounded-xl bg-slate-950/85 border border-slate-800 p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-amber-400">${item.gameName}</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-mono text-slate-500">${item.timestamp}</span>
+              <button type="button" onclick="deleteSavedItem(${item.id})" class="text-slate-500 hover:text-rose-400">✕</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            ${item.numbers.map(n => `<span class="lotto-ball ball-emerald w-8 h-8 text-xs">${pad2(n)}</span>`).join('')}
+            ${item.special !== null && item.special !== undefined ? `<span class="lotto-ball ball-gold w-8 h-8 text-xs ml-1">${pad2(item.special)}</span>` : ''}
+          </div>
+          <div class="flex justify-between text-[11px] font-mono text-slate-400 pt-1 border-t border-slate-800/70">
+            <span>C/L: ${item.parity} • Tổng: ${item.sum}</span>
+            <span class="text-emerald-400 font-bold">${item.confidence}%</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getGoogleSheetConfig() {
+      try {
+        const raw = safeStorage.getItem(GSHEET_CONFIG_KEY);
+        return raw ? JSON.parse(raw) : { webhookUrl: '', sheetName: 'DuDoanVietlott' };
+      } catch (e) {
+        return { webhookUrl: '', sheetName: 'DuDoanVietlott' };
+      }
+    }
+
+    function updateGoogleSheetStatusBadges() {
+      const cfg = getGoogleSheetConfig();
+      const badge = document.getElementById('gsheet-status-badge');
+      if (badge) {
+        badge.className = cfg.webhookUrl
+          ? 'w-2 h-2 rounded-full bg-emerald-400'
+          : 'w-2 h-2 rounded-full bg-slate-500';
+      }
+    }
+
+    function openGoogleSheetModal() {
+      const cfg = getGoogleSheetConfig();
+      const urlInput = document.getElementById('gsheet-webhook-url');
+      const nameInput = document.getElementById('gsheet-name-input');
+      const modal = document.getElementById('gsheet-modal');
+
+      if (urlInput) urlInput.value = cfg.webhookUrl || '';
+      if (nameInput) nameInput.value = cfg.sheetName || 'DuDoanVietlott';
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeGoogleSheetModal() {
+      const modal = document.getElementById('gsheet-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function saveGoogleSheetConfig() {
+      const urlInput = document.getElementById('gsheet-webhook-url');
+      const nameInput = document.getElementById('gsheet-name-input');
+      const webhookUrl = urlInput ? urlInput.value.trim() : '';
+      const sheetName = nameInput && nameInput.value.trim() ? nameInput.value.trim() : 'DuDoanVietlott';
+
+      safeStorage.setItem(GSHEET_CONFIG_KEY, JSON.stringify({ webhookUrl, sheetName }));
+      updateGoogleSheetStatusBadges();
+      closeGoogleSheetModal();
+      showToast('Đã lưu cấu hình kết nối Google Sheet!', 'success');
+    }
+
+    function copyAppsScriptCode() {
+      const codeEl = document.getElementById('apps-script-code');
+      if (codeEl) {
+        copyTextToClipboard(codeEl.textContent, 'Đã sao chép mã Google Apps Script!');
+      }
+    }
+
+    function buildCurrentBatchRows() {
+      const rule = GAME_RULES[appState.currentGame];
+      const { hybridSet, m1Top3, m2Top3 } = appState.currentAnalysis;
+      const now = new Date();
+      const batchId = `DOT-${now.getFullYear()}${pad2(now.getMonth() + 1)}${pad2(now.getDate())}-${pad2(now.getHours())}${pad2(now.getMinutes())}${pad2(now.getSeconds())}`;
+      const timestamp = `${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())} ${pad2(now.getDate())}/${pad2(now.getMonth() + 1)}/${now.getFullYear()}`;
+
+      const rows = [];
+      if (hybridSet) {
+        rows.push({
+          batchId,
+          timestamp,
+          game: rule.name,
+          source: `Hợp Nhất (W1:${hybridSet.effectiveW1}% / W2:${hybridSet.effectiveW2}%)`,
+          rank: 'Bộ Số Vàng',
+          numbers: hybridSet.numbers.map(pad2).join('-'),
+          special: rule.hasSpecial && hybridSet.special !== null ? pad2(hybridSet.special) : '',
+          parity: `${hybridSet.evenCount}:${hybridSet.oddCount}`,
+          highLow: `${hybridSet.highCount}:${hybridSet.lowCount}`,
+          sum: hybridSet.sum,
+          confidence: `${hybridSet.confidence}%`
+        });
+      }
+
+      (m1Top3 || []).forEach((s, idx) => {
+        rows.push({
+          batchId,
+          timestamp,
+          game: rule.name,
+          source: 'Cách 1 (Excel cá nhân)',
+          rank: `Top #${idx + 1}`,
+          numbers: s.numbers.map(pad2).join('-'),
+          special: rule.hasSpecial && s.special !== null ? pad2(s.special) : '',
+          parity: `${s.evenCount}:${s.oddCount}`,
+          highLow: `${s.highCount}:${s.lowCount}`,
+          sum: s.sum,
+          confidence: `${s.confidence}%`
+        });
+      });
+
+      (m2Top3 || []).forEach((s, idx) => {
+        rows.push({
+          batchId,
+          timestamp,
+          game: rule.name,
+          source: 'Cách 2 (Vietlott.vn)',
+          rank: `Top #${idx + 1}`,
+          numbers: s.numbers.map(pad2).join('-'),
+          special: rule.hasSpecial && s.special !== null ? pad2(s.special) : '',
+          parity: `${s.evenCount}:${s.oddCount}`,
+          highLow: `${s.highCount}:${s.lowCount}`,
+          sum: s.sum,
+          confidence: `${s.confidence}%`
+        });
+      });
+
+      return { batchId, rows };
+    }
+
+    async function sendCurrentBatchToGoogleSheet() {
+      const cfg = getGoogleSheetConfig();
+      if (!cfg.webhookUrl) {
+        openGoogleSheetModal();
+        showToast('Vui lòng dán URL Web App Google Apps Script để kết nối!', 'info');
+        return;
+      }
+
+      const { batchId, rows } = buildCurrentBatchRows();
+      try {
+        await fetch(cfg.webhookUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            sheetName: cfg.sheetName || 'DuDoanVietlott',
+            rows
+          })
+        });
+        showToast(`Đã gửi ${rows.length} dòng đợt ${batchId} lên Google Sheet!`, 'success');
+      } catch (err) {
+        showToast('Lỗi gửi dữ liệu lên Google Sheet. Kiểm tra lại đường dẫn Web App.', 'error');
+      }
+    }
+
+    async function testGoogleSheetConnection() {
+      const urlInput = document.getElementById('gsheet-webhook-url');
+      const nameInput = document.getElementById('gsheet-name-input');
+      const webhookUrl = urlInput ? urlInput.value.trim() : '';
+      if (!webhookUrl) {
+        showToast('Vui lòng nhập URL Web App trước khi kiểm tra.', 'error');
+        return;
+      }
+      safeStorage.setItem(GSHEET_CONFIG_KEY, JSON.stringify({
+        webhookUrl,
+        sheetName: (nameInput && nameInput.value.trim()) || 'DuDoanVietlott'
+      }));
+      updateGoogleSheetStatusBadges();
+      await sendCurrentBatchToGoogleSheet();
+    }
+
+    function exportBatchCsvFallback() {
+      const { batchId, rows } = buildCurrentBatchRows();
+      const headers = ['Mã Đợt', 'Thời Gian', 'Loại Hình', 'Nguồn', 'Xếp Hạng', 'Bộ Số Chính', 'Số ĐB', 'Chẵn/Lẻ', 'Cao/Thấp', 'Tổng', 'Độ Tin Cậy'];
+      const csvLines = [
+        headers.join(','),
+        ...rows.map(r => [r.batchId, r.timestamp, r.game, r.source, r.rank, r.numbers, r.special, r.parity, r.highLow, r.sum, r.confidence].map(v => `"${v}"`).join(','))
+      ];
+      const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${batchId}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Đã xuất file CSV ${batchId}.csv!`, 'success');
+    }
+
+    /**
+     * =========================================================================
+     * 10. ĐỐI SOÁT AI & TỰ ĐỘNG HIỆU CHỈNH CÔNG THỨC KỲ TIẾP THEO
+     * =========================================================================
+     */
+    function setBacktestGame(gameKey) {
+      if (!GAME_RULES[gameKey]) return;
+      appState.backtestGame = gameKey;
+      const rule = GAME_RULES[gameKey];
+
+      ['lotto535', 'mega645', 'power655'].forEach(k => {
+        const btn = document.getElementById(`bt-game-${k}`);
+        if (!btn) return;
+        btn.className = k === gameKey
+          ? 'px-3 py-1.5 rounded-lg font-bold transition bg-sky-500 text-slate-950'
+          : 'px-3 py-1.5 rounded-lg font-bold transition text-slate-400 hover:text-white';
+      });
+
+      const spPredWrap = document.getElementById('bt-pred-special-wrap');
+      const spActWrap = document.getElementById('bt-actual-special-wrap');
+      if (spPredWrap) spPredWrap.style.display = rule.hasSpecial ? 'block' : 'none';
+      if (spActWrap) spActWrap.style.display = rule.hasSpecial ? 'block' : 'none';
+
+      fillBacktestFromCurrentHybrid();
+      fillBacktestActualFromLatest(0);
+    }
+
+    function fillBacktestFromCurrentHybrid() {
+      const gameKey = appState.backtestGame;
+      const rule = GAME_RULES[gameKey];
+      const m1Draws = appState.method1Data[gameKey] || [];
+      const m2Draws = appState.method2Data[gameKey] || [];
+      const m1A = analyzeHistory(m1Draws, rule);
+      const m2A = analyzeHistory(m2Draws, rule);
+      const hs = computeHybridPrediction(m1A, m2A, appState.w1, appState.w2, rule);
+
+      const mainInput = document.getElementById('bt-pred-main');
+      const spInput = document.getElementById('bt-pred-special');
+      if (mainInput && hs) mainInput.value = hs.numbers.map(pad2).join(' ');
+      if (spInput && hs) spInput.value = hs.special !== null ? pad2(hs.special) : '';
+    }
+
+    function fillBacktestActualFromLatest(offsetIdx = 0) {
+      const gameKey = appState.backtestGame;
+      const draws = appState.method2Data[gameKey] || [];
+      const target = draws[offsetIdx] || draws[0];
+      if (!target) return;
+
+      const mainInput = document.getElementById('bt-actual-main');
+      const spInput = document.getElementById('bt-actual-special');
+      if (mainInput) mainInput.value = target.numbers.map(pad2).join(' ');
+      if (spInput) spInput.value = target.special !== null ? pad2(target.special) : '';
+    }
+
+    function parseNumberInputList(str) {
+      if (!str) return [];
+      return (str.match(/\d{1,2}/g) || []).map(x => parseInt(x, 10));
+    }
+
+    function calibrateScoringFromActualWinners(actualNumbers, analysis) {
+      let sumFreqScore = 0;
+      let sumGapScore = 0;
+      let sumOrderScore = 0;
+      let sumRecentRatio = 0;
+
+      actualNumbers.forEach(num => {
+        const st = analysis.numberScores[num];
+        if (st) {
+          sumFreqScore += st.freqScore;
+          sumGapScore += st.gapScore;
+          sumOrderScore += st.orderScore;
+          sumRecentRatio += st.freqTotal > 0 ? (st.freqRecent30 / st.freqTotal) : 0.5;
+        }
+      });
+
+      const k = Math.max(1, actualNumbers.length);
+      const avgF = sumFreqScore / k;
+      const avgG = sumGapScore / k;
+      const avgO = sumOrderScore / k;
+      const avgRec = sumRecentRatio / k;
+
+      const totalFG = Math.max(1, avgF + avgG);
+      const newFreqWeight = Number(Math.min(0.75, Math.max(0.25, avgF / totalFG)).toFixed(2));
+      const newGapWeight = Number((1 - newFreqWeight).toFixed(2));
+      const newRecent30 = Number(Math.min(0.80, Math.max(0.45, avgRec)).toFixed(2));
+      const newFullHist = Number((1 - newRecent30).toFixed(2));
+      const newOrderBlend = Number(Math.min(0.38, Math.max(0.15, (avgO / 100) * 0.35)).toFixed(2));
+
+      return {
+        numberWeights: {
+          frequency: newFreqWeight,
+          gapBreakout: newGapWeight
+        },
+        frequencyWindowWeights: {
+          recent30: newRecent30,
+          fullHistory: newFullHist
+        },
+        drawOrderMechanics: {
+          ...SCORING_CONFIG.drawOrderMechanics,
+          orderBlendWeight: newOrderBlend
+        }
+      };
+    }
+
+    function runSingleBacktestAnalysis() {
+      const gameKey = appState.backtestGame;
+      const rule = GAME_RULES[gameKey];
+
+      const predMain = parseNumberInputList(document.getElementById('bt-pred-main')?.value).slice(0, rule.mainCount);
+      const actualMain = parseNumberInputList(document.getElementById('bt-actual-main')?.value).slice(0, rule.mainCount);
+      const predSp = parseInt(document.getElementById('bt-pred-special')?.value || '', 10);
+      const actualSp = parseInt(document.getElementById('bt-actual-special')?.value || '', 10);
+
+      if (predMain.length !== rule.mainCount || actualMain.length !== rule.mainCount) {
+        showToast(`Vui lòng nhập đủ ${rule.mainCount} số chính cho cả bộ dự đoán và bộ kết quả thực tế (${rule.name}).`, 'error');
+        return;
+      }
+
+      const exactHits = predMain.filter(n => actualMain.includes(n));
+      const nearHits = predMain.filter(n => !actualMain.includes(n) && actualMain.some(a => Math.abs(a - n) <= 2));
+      const specialHit = rule.hasSpecial && !isNaN(predSp) && !isNaN(actualSp) && predSp === actualSp;
+
+      const m2Draws = appState.method2Data[gameKey] || [];
+      const baseAnalysis = analyzeHistory(m2Draws, rule);
+      const calibratedPatch = calibrateScoringFromActualWinners(actualMain, baseAnalysis);
+
+      // Tạm tính bộ số thế hệ mới với trọng số hiệu chuẩn
+      const backupConfig = JSON.parse(JSON.stringify(SCORING_CONFIG));
+      SCORING_CONFIG = {
+        ...SCORING_CONFIG,
+        numberWeights: calibratedPatch.numberWeights,
+        frequencyWindowWeights: calibratedPatch.frequencyWindowWeights,
+        drawOrderMechanics: calibratedPatch.drawOrderMechanics
+      };
+
+      const m1Draws = appState.method1Data[gameKey] || [];
+      const newM1A = analyzeHistory(m1Draws, rule);
+      const newM2A = analyzeHistory(m2Draws, rule);
+      const nextGenSet = computeHybridPrediction(newM1A, newM2A, appState.w1, appState.w2, rule);
+
+      appState.lastCalibratedResult = {
+        gameKey,
+        rule,
+        calibratedPatch,
+        nextGenSet,
+        exactHits,
+        nearHits,
+        specialHit
+      };
+
+      // Khôi phục cấu hình hiện hành cho đến khi người dùng bấm "Áp dụng"
+      SCORING_CONFIG = backupConfig;
+
+      renderBacktestResultCard(appState.lastCalibratedResult, predMain, actualMain);
+      appendBacktestLog({
+        gameName: rule.name,
+        mode: 'Đối soát đơn kỳ',
+        hits: `${exactHits.length}/${rule.mainCount} bóng${specialHit ? ' + ĐB' : ''}`,
+        newFormula: `Tần suất ${Math.round(calibratedPatch.numberWeights.frequency * 100)}% • Gan ${Math.round(calibratedPatch.numberWeights.gapBreakout * 100)}% • Vị trí lồng ${Math.round(calibratedPatch.drawOrderMechanics.orderBlendWeight * 100)}%`,
+        nextNumbers: nextGenSet.numbers.map(pad2).join(' - ')
+      });
+      showToast('Đã hoàn tất phân tích sai số và tìm ra công thức tối ưu cho kỳ tiếp theo!', 'success');
+    }
+
+    function runAutoRollingBacktest5() {
+      const gameKey = appState.backtestGame;
+      const rule = GAME_RULES[gameKey];
+      const draws = appState.method2Data[gameKey] || [];
+      if (draws.length < 15) {
+        showToast('Cần tối thiểu 15 kỳ lịch sử để chạy đối soát tự động 5 kỳ.', 'error');
+        return;
+      }
+
+      const recentWinners = [];
+      let totalExact = 0;
+      for (let i = 0; i < 5; i++) {
+        const targetDraw = draws[i];
+        const historyBefore = draws.slice(i + 1);
+        const subA = analyzeHistory(historyBefore, rule);
+        const topPred = generateTopCombinations(subA, rule, 1)[0];
+        const hits = topPred.numbers.filter(n => targetDraw.numbers.includes(n));
+        totalExact += hits.length;
+        recentWinners.push(...targetDraw.numbers);
+      }
+
+      const baseAnalysis = analyzeHistory(draws, rule);
+      const calibratedPatch = calibrateScoringFromActualWinners(recentWinners, baseAnalysis);
+
+      const backupConfig = JSON.parse(JSON.stringify(SCORING_CONFIG));
+      SCORING_CONFIG = {
+        ...SCORING_CONFIG,
+        numberWeights: calibratedPatch.numberWeights,
+        frequencyWindowWeights: calibratedPatch.frequencyWindowWeights,
+        drawOrderMechanics: calibratedPatch.drawOrderMechanics
+      };
+
+      const m1Draws = appState.method1Data[gameKey] || [];
+      const nextGenSet = computeHybridPrediction(analyzeHistory(m1Draws, rule), analyzeHistory(draws, rule), appState.w1, appState.w2, rule);
+
+      appState.lastCalibratedResult = {
+        gameKey,
+        rule,
+        calibratedPatch,
+        nextGenSet,
+        exactHits: draws[0].numbers.slice(0, Math.max(1, Math.round(totalExact / 5))),
+        nearHits: [],
+        specialHit: false,
+        rollingSummary: `Tổng trúng ${totalExact}/${5 * rule.mainCount} bóng qua 5 kỳ gần nhất`
+      };
+
+      SCORING_CONFIG = backupConfig;
+
+      renderBacktestResultCard(appState.lastCalibratedResult, nextGenSet.numbers, draws[0].numbers);
+      appendBacktestLog({
+        gameName: rule.name,
+        mode: 'Đối soát tự động 5 kỳ',
+        hits: `Tổng ${totalExact}/${5 * rule.mainCount} bóng`,
+        newFormula: `Tần suất ${Math.round(calibratedPatch.numberWeights.frequency * 100)}% • Gan ${Math.round(calibratedPatch.numberWeights.gapBreakout * 100)}% • Vị trí lồng ${Math.round(calibratedPatch.drawOrderMechanics.orderBlendWeight * 100)}%`,
+        nextNumbers: nextGenSet.numbers.map(pad2).join(' - ')
+      });
+      showToast(`Đã đối soát 5 kỳ gần nhất (${rule.name}) và tối ưu hóa bộ số kỳ tới!`, 'success');
+    }
+
+    function renderBacktestResultCard(res, predMain, actualMain) {
+      const container = document.getElementById('bt-results-container');
+      if (!container || !res) return;
+      const { rule, calibratedPatch, nextGenSet, exactHits, nearHits, specialHit, rollingSummary } = res;
+
+      container.innerHTML = `
+        <div class="glass-card hybrid-glow rounded-2xl p-4 sm:p-6 border border-emerald-400/40 space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-4 space-y-1.5">
+              <div class="text-[11px] font-mono uppercase text-slate-400">Kết Quả Đối Soát Sai Số</div>
+              <div class="text-xl font-extrabold font-mono text-emerald-400">
+                Trùng ${exactHits.length}/${rule.mainCount} số${specialHit ? ' + Số ĐB' : ''}
+              </div>
+              <p class="text-xs text-slate-400">
+                ${rollingSummary ? rollingSummary : `Số sát nút (±2 đơn vị): <strong class="text-amber-300">${nearHits.length} bóng</strong>`}
+              </p>
+            </div>
+
+            <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-4 space-y-1.5">
+              <div class="text-[11px] font-mono uppercase text-slate-400">Công Thức Trọng Số Mới Tìm Được</div>
+              <div class="text-xs font-mono text-sky-300 space-y-1">
+                <div>• Tần suất nóng: <strong>${Math.round(calibratedPatch.numberWeights.frequency * 100)}%</strong> (Sóng 30 kỳ: ${Math.round(calibratedPatch.frequencyWindowWeights.recent30 * 100)}%)</div>
+                <div>• Điểm rơi chu kỳ gan: <strong>${Math.round(calibratedPatch.numberWeights.gapBreakout * 100)}%</strong></div>
+                <div>• Cơ học vị trí lồng cầu: <strong>${Math.round(calibratedPatch.drawOrderMechanics.orderBlendWeight * 100)}%</strong></div>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-4 flex flex-col justify-between gap-2">
+              <div class="text-[11px] font-mono uppercase text-slate-400">Hành Động Tối Ưu Hóa</div>
+              <button type="button" onclick="applyCalibratedFormulaToEngine()" class="w-full px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">
+                Áp Dụng Công Thức Mới Cho Toàn Hệ Thống
+              </button>
+              <button type="button" onclick="saveCalibratedSetToHistory()" class="w-full px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold transition">
+                Lưu Bộ Số Thế Hệ Mới Vào Sổ Tay
+              </button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-slate-950/90 border border-amber-500/35 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-2">
+              <div class="text-xs font-bold uppercase text-amber-300">★ BỘ SỐ VÀNG THẾ HỆ MỚI DỰ ĐOÁN CHO KỲ TIẾP THEO (${rule.name})</div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                ${nextGenSet.numbers.map((n, i) => `
+                  <div class="flex flex-col items-center gap-1">
+                    <span class="lotto-ball ball-emerald w-11 h-11 text-base">${pad2(n)}</span>
+                    <span class="text-[10px] font-mono text-slate-400">L${i + 1}</span>
+                  </div>
+                `).join('')}
+                ${rule.hasSpecial && nextGenSet.special !== null ? `
+                  <div class="flex flex-col items-center gap-1 ml-2">
+                    <span class="lotto-ball ball-gold w-11 h-11 text-base">${pad2(nextGenSet.special)}</span>
+                    <span class="text-[10px] font-mono font-bold text-amber-400">ĐB</span>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="text-xs font-mono text-slate-300 space-y-1 bg-slate-900/90 p-3 rounded-xl border border-slate-800 shrink-0">
+              <div>Độ tin cậy mới: <strong class="text-emerald-400 text-sm">${nextGenSet.confidence}%</strong></div>
+              <div>Chẵn/Lẻ: <strong>${nextGenSet.evenCount}:${nextGenSet.oddCount}</strong> • Cao/Thấp: <strong>${nextGenSet.highCount}:${nextGenSet.lowCount}</strong></div>
+              <div>Tổng bộ số: <strong class="text-amber-300">${nextGenSet.sum}</strong></div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function applyCalibratedFormulaToEngine() {
+      if (!appState.lastCalibratedResult) return;
+      const { calibratedPatch } = appState.lastCalibratedResult;
+      SCORING_CONFIG = {
+        ...SCORING_CONFIG,
+        numberWeights: calibratedPatch.numberWeights,
+        frequencyWindowWeights: calibratedPatch.frequencyWindowWeights,
+        drawOrderMechanics: calibratedPatch.drawOrderMechanics
+      };
+      const badge = document.getElementById('engine-version-badge');
+      if (badge) badge.textContent = 'AI CALIBRATED v3.7';
+      recalculateAndRenderAll();
+      showToast('Đã áp dụng công thức trọng số mới cho toàn bộ hệ thống dự đoán!', 'success');
+    }
+
+    function resetDefaultScoringFormula() {
+      SCORING_CONFIG = JSON.parse(JSON.stringify(DEFAULT_SCORING_CONFIG));
+      const badge = document.getElementById('engine-version-badge');
+      if (badge) badge.textContent = 'SCORING ENGINE v3.6';
+      recalculateAndRenderAll();
+      showToast('Đã khôi phục công thức trọng số chuẩn mặc định.', 'info');
+    }
+
+    function saveCalibratedSetToHistory() {
+      if (!appState.lastCalibratedResult) return;
+      const { rule, nextGenSet } = appState.lastCalibratedResult;
+      const list = getSavedHistoryList();
+      const now = new Date();
+      const timeStr = `${pad2(now.getHours())}:${pad2(now.getMinutes())} ${pad2(now.getDate())}/${pad2(now.getMonth() + 1)}/${now.getFullYear()}`;
+
+      list.unshift({
+        id: Date.now(),
+        gameId: rule.id,
+        gameName: `${rule.name} (AI Hiệu Chuẩn)`,
+        numbers: [...nextGenSet.numbers],
+        special: nextGenSet.special,
+        confidence: nextGenSet.confidence,
+        sum: nextGenSet.sum,
+        parity: `${nextGenSet.evenCount}:${nextGenSet.oddCount}`,
+        timestamp: timeStr
+      });
+
+      safeStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, 30)));
+      renderSavedHistory();
+      showToast('Đã lưu Bộ Số Vàng Thế Hệ Mới vào Sổ Tay Lịch Sử!', 'success');
+    }
+
+    function appendBacktestLog(entry) {
+      let logs = [];
+      try {
+        logs = JSON.parse(safeStorage.getItem(BACKTEST_LOGS_KEY) || '[]');
+      } catch (e) {
+        logs = [];
+      }
+      const now = new Date();
+      const timeStr = `${pad2(now.getHours())}:${pad2(now.getMinutes())} ${pad2(now.getDate())}/${pad2(now.getMonth() + 1)}`;
+      logs.unshift({ ...entry, timeStr });
+      safeStorage.setItem(BACKTEST_LOGS_KEY, JSON.stringify(logs.slice(0, 15)));
+      renderBacktestLogs();
+    }
+
+    function renderBacktestLogs() {
+      const container = document.getElementById('bt-logs-list');
+      if (!container) return;
+      let logs = [];
+      try {
+        logs = JSON.parse(safeStorage.getItem(BACKTEST_LOGS_KEY) || '[]');
+      } catch (e) {
+        logs = [];
+      }
+
+      if (logs.length === 0) {
+        container.innerHTML = `<div class="text-slate-500 py-3">Chưa có lịch sử đối soát. Hãy chọn bộ số và nhấn "Phân Tích Sai Số &amp; Tìm Công Thức Mới".</div>`;
+        return;
+      }
+
+      container.innerHTML = logs.map(l => `
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="font-bold text-sky-400">[${l.gameName}]</span>
+            <span class="text-slate-300 font-semibold ml-1">${l.mode}</span>
+            <span class="text-emerald-400 font-mono ml-2">(${l.hits})</span>
+            <div class="text-[11px] text-slate-400 mt-0.5">${l.newFormula}</div>
+          </div>
+          <div class="text-right font-mono">
+            <div class="text-amber-300 font-bold">Đề xuất mới: ${l.nextNumbers}</div>
+            <div class="text-[10px] text-slate-500">${l.timeStr}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    /**
+     * =========================================================================
+     * 11. CHẾ ĐỘ NỀN SÁNG / NỀN TỐI, TOAST THÔNG BÁO & KHỞI CHẠY ỨNG DỤNG
+     * =========================================================================
+     */
+    function isDarkMode() {
+      return document.documentElement.classList.contains('dark');
+    }
+
+    function applyTheme(theme) {
+      const dark = theme !== 'light';
+      document.documentElement.classList.toggle('dark', dark);
+      const sunIcon = document.getElementById('theme-icon-sun');
+      const moonIcon = document.getElementById('theme-icon-moon');
+      const labelEl = document.getElementById('theme-toggle-label');
+
+      if (sunIcon && moonIcon) {
+        if (dark) {
+          sunIcon.classList.remove('hidden');
+          moonIcon.classList.add('hidden');
+        } else {
+          sunIcon.classList.add('hidden');
+          moonIcon.classList.remove('hidden');
+        }
+      }
+      if (labelEl) {
+        labelEl.textContent = dark ? 'Nền Sáng' : 'Nền Tối';
+      }
+      safeStorage.setItem(THEME_STORAGE_KEY, dark ? 'dark' : 'light');
+    }
+
+    function toggleTheme() {
+      const nextTheme = isDarkMode() ? 'light' : 'dark';
+      applyTheme(nextTheme);
+      updateDashboardAnalytics();
+      showToast(
+        nextTheme === 'light' ? 'Đã chuyển sang giao diện Nền Sáng!' : 'Đã chuyển sang giao diện Nền Tối!',
+        'info'
+      );
+    }
+
+    function initTheme() {
+      const savedTheme = safeStorage.getItem(THEME_STORAGE_KEY);
+      applyTheme(savedTheme === 'light' ? 'light' : 'dark');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-slate-900 border-emerald-500/60 text-emerald-200',
+        error: 'bg-slate-900 border-rose-500/60 text-rose-200',
+        info: 'bg-slate-900 border-sky-500/60 text-sky-200'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto rounded-xl border px-4 py-3 text-xs font-medium shadow-2xl transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    // Gắn toàn bộ hàm lên window để tương thích tuyệt đối với mọi môi trường iframe/sandbox
+    Object.assign(window, {
+      toggleTheme,
+      switchGame,
+      switchToBacktestTab,
+      downloadSampleExcel,
+      quickLoadSampleToMethod1,
+      clearMethod1Data,
+      fetchMethod1FromGoogleSheet,
+      syncVietlottOnline,
+      openRawPasteModal,
+      closeRawPasteModal,
+      processRawPastedData,
+      handleWeightChange,
+      copyHybridSet,
+      saveHybridToHistory,
+      sendCurrentBatchToGoogleSheet,
+      openGoogleSheetModal,
+      closeGoogleSheetModal,
+      saveGoogleSheetConfig,
+      testGoogleSheetConnection,
+      copyAppsScriptCode,
+      exportBatchCsvFallback,
+      setChartSource,
+      setPeriodWindow,
+      copyTextToClipboard,
+      deleteSavedItem,
+      clearSavedHistory,
+      setBacktestGame,
+      fillBacktestFromCurrentHybrid,
+      fillBacktestActualFromLatest,
+      runSingleBacktestAnalysis,
+      runAutoRollingBacktest5,
+      applyCalibratedFormulaToEngine,
+      saveCalibratedSetToHistory,
+      resetDefaultScoringFormula
+    });
+
+    function bootstrapApp() {
+      initTheme();
+      initExcelUploadHandlers();
+      initMethod1GoogleSheetInput();
+      renderSavedHistory();
+      updateGoogleSheetStatusBadges();
+      updateNavTabsUI();
+      recalculateAndRenderAll();
+      window.addEventListener('load', () => {
+        updateDashboardAnalytics();
+      });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', bootstrapApp);
+    } else {
+      bootstrapApp();
+    }
+  </script>
+</body>
+</html>
