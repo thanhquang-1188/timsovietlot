@@ -539,6 +539,47 @@
 
     <!-- ==================== TAB 3: QUANT ENGINE v4.0 (PHẦN 3) ==================== -->
     <div id="tabPanel-quant" class="tab-panel hidden space-y-6 animate-fade-slide">
+      <!-- [MỚI] HỢP NHẤT TẤT CẢ DỰ ĐOÁN → 3 BỘ SỐ DUY NHẤT (ENSEMBLE META-CONSENSUS) -->
+      <section id="ensembleConsensusSection" class="bg-white rounded-2xl border-2 border-emerald-400/90 shadow-md overflow-hidden" aria-label="Hợp nhất tất cả các dự đoán thành 3 bộ số duy nhất">
+        <div class="bg-gradient-to-r from-emerald-900 via-teal-800 to-indigo-950 px-5 py-4 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md bg-amber-400 text-slate-950 text-[11px] font-extrabold uppercase">
+                Meta-Consensus • Tổng Hợp Đa Mô Hình
+              </span>
+              <h2 class="text-sm sm:text-base font-extrabold tracking-tight">
+                Hợp Tất Cả Các Dự Đoán → 3 Bộ Số Duy Nhất Xác Suất Cao Nhất
+              </h2>
+            </div>
+            <p class="text-xs text-emerald-100/90 mt-1">
+              Hội tụ toàn bộ 4 cấu hình <strong>QUANT v5.0</strong> + <strong>Dàn Phủ bậc 3/bậc 2</strong> + <strong>Ngược Đám Đông</strong> + <strong>Kho Dự Đoán</strong> + <strong>Thứ tự rớt lồng cầu</strong> để lọc ra đúng <strong>3 bộ số duy nhất</strong>.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="ensGameSelect" class="h-9 px-2.5 rounded-xl bg-white/15 border border-white/25 text-white text-xs font-extrabold cursor-pointer">
+              <option value="lotto535" class="text-slate-900">Lotto 5/35</option>
+              <option value="mega645" class="text-slate-900">Mega 6/45</option>
+              <option value="power655" class="text-slate-900">Power 6/55</option>
+            </select>
+            <button id="btnRunEnsembleMaster" type="button" class="h-9 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-extrabold shadow-sm cursor-pointer">
+              Hợp Nhất Ngay (Top 3)
+            </button>
+            <button id="btnCopyEnsembleTop3" type="button" class="h-9 px-3 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold cursor-pointer">
+              Sao chép 3 bộ
+            </button>
+            <button id="btnSaveEnsembleToVault" type="button" class="h-9 px-3 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-300/40 text-emerald-100 text-xs font-bold cursor-pointer">
+              Lưu vào Kho
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 sm:p-5 space-y-4">
+          <div id="ensSourceBreakdownBar" class="rounded-xl bg-emerald-50/70 border border-emerald-200 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-950"></div>
+          <div id="ensTop3CardsGrid" class="grid grid-cols-1 lg:grid-cols-3 gap-4"></div>
+          <div id="ensConsensusBallsBar" class="rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 flex flex-wrap items-center gap-2 text-xs"></div>
+        </div>
+      </section>
+
       <!-- Bảng điều khiển QUANT ENGINE v4.0 -->
       <section class="bg-white rounded-2xl border border-indigo-200/90 shadow-sm overflow-hidden" aria-label="Bảng điều khiển QUANT ENGINE v4.0">
         <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 px-5 py-4 text-white flex flex-col lg:flex-row lg:items-center justify-between gap-3">
@@ -1471,6 +1512,36 @@ function doGet(e) {
       }).filter(function(v) { return v &gt;= 500000000; });
     }
 
+    function isRedRgb_(r, g, b) {
+      return r &gt;= 150 &amp;&amp; g &lt;= 105 &amp;&amp; b &lt;= 105 &amp;&amp; (r - Math.max(g, b)) &gt;= 65;
+    }
+
+    function isRedColoredHtml_(htmlFrag) {
+      var s = String(htmlFrag || "");
+      if (!s) return false;
+      if (/(?:^|[\s;"'])color\s*:\s*(?:red|crimson|firebrick|darkred)\b/i.test(s)) return true;
+      if (/\bcolor\s*=\s*["']?(?:red|crimson|firebrick|darkred)\b/i.test(s)) return true;
+      var hexRx = /(?:color\s*[:=]\s*["']?)(#(?:[0-9a-f]{6}|[0-9a-f]{3}))\b/gi;
+      var hm;
+      while ((hm = hexRx.exec(s)) !== null) {
+        var hex = hm[1].slice(1);
+        if (hex.length === 3) {
+          hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+        }
+        var r = parseInt(hex.slice(0, 2), 16);
+        var g = parseInt(hex.slice(2, 4), 16);
+        var b = parseInt(hex.slice(4, 6), 16);
+        if (isRedRgb_(r, g, b)) return true;
+      }
+      var rgbRx = /color\s*:\s*rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/gi;
+      var rm;
+      while ((rm = rgbRx.exec(s)) !== null) {
+        if (isRedRgb_(parseInt(rm[1], 10), parseInt(rm[2], 10), parseInt(rm[3], 10))) return true;
+      }
+      if (/class\s*=\s*["'][^"']*\b(?:text-danger|text-red|cl-red|color-red|font-red|mau-do|do|red|trung-thuong|has-winner|bg-danger|label-danger)\b[^"']*["']/i.test(s)) return true;
+      return false;
+    }
+
     var rawLinesOut = {};
     var drawsByGameOut = {};
 
@@ -1489,9 +1560,11 @@ function doGet(e) {
       while ((m = trRegex.exec(html)) !== null) {
         var trHtml = m[0];
         var cells = [];
+        var cellsHtml = [];
         var c;
         tdRegex.lastIndex = 0;
         while ((c = tdRegex.exec(trHtml)) !== null) {
+          cellsHtml.push(c[0]);
           cells.push(c[1].replace(/&lt;[^&gt;]+&gt;/g, " ").replace(/&amp;nbsp;/g, " ").replace(/\s+/g, " ").trim());
         }
         var fullText = cells.length ? cells.join(" | ") : trHtml.replace(/&lt;[^&gt;]+&gt;/g, " ").replace(/&amp;nbsp;/g, " ").replace(/\s+/g, " ").trim();
@@ -1508,11 +1581,37 @@ function doGet(e) {
           : fullText.replace(/\d{1,2}\/\d{1,2}\/\d{4}/g, "").replace(/\d{1,3}(?:[.,]\d{3}){2,}/g, "");
         var tokens = (ballSource.match(/\b\d{1,2}\b/g) || []).map(function(x) { return parseInt(x, 10); });
 
+        // Chỉ kiểm tra ô tiền thưởng có tô màu đỏ hay không (không đếm số lượng người trúng)
+        var prizeCellInfos = [];
+        for (var ci = 2; ci &lt; cells.length; ci++) {
+          var pVals = parseVndFromText_(cells[ci]);
+          if (pVals.length &gt; 0) {
+            prizeCellInfos.push({
+              amount: pVals[0],
+              isRed: isRedColoredHtml_(cellsHtml[ci])
+            });
+          }
+        }
+
+        var hasRedWinner = null;
+        var jp1HasRedWinner = null;
+        var jp2HasRedWinner = null;
+
+        if (g === "power655") {
+          if (prizeCellInfos.length &gt;= 1) jp1HasRedWinner = prizeCellInfos[0].isRed;
+          if (prizeCellInfos.length &gt;= 2) jp2HasRedWinner = prizeCellInfos[1].isRed;
+        } else if (prizeCellInfos.length &gt;= 1) {
+          hasRedWinner = prizeCellInfos[0].isRed;
+        }
+
         structured.push({
           dateText: dateMatch ? dateMatch[1] : "",
           slot: slot,
           rawBalls: tokens,
           moneyVals: moneyVals,
+          hasRedWinner: hasRedWinner,
+          jp1HasRedWinner: jp1HasRedWinner,
+          jp2HasRedWinner: jp2HasRedWinner,
           rawLine: fullText
         });
       }
@@ -1521,65 +1620,13 @@ function doGet(e) {
       drawsByGameOut[g] = structured.slice(0, 120);
     });
 
-    var latestUrls = {
-      lotto535: "https://www.ketquadientoan.com/ket-qua-xo-so-dien-toan-lotto-535.html",
-      mega645: "https://www.ketquadientoan.com/ket-qua-xo-so-dien-toan-mega-6-45.html",
-      power655: "https://www.ketquadientoan.com/ket-qua-xo-so-dien-toan-power-655.html"
-    };
-    var latestWinnersOut = {};
-
-    function extractWinnerCountFromRow_(trHtml) {
-      var tds = [];
-      var mTd;
-      var rx = /&lt;td[^&gt;]*&gt;([\s\S]*?)&lt;\/td&gt;/gi;
-      while ((mTd = rx.exec(trHtml)) !== null) {
-        tds.push(mTd[1].replace(/&lt;[^&gt;]+&gt;/g, " ").replace(/&amp;nbsp;/g, " ").replace(/\s+/g, " ").trim());
-      }
-      for (var i = 1; i &lt; tds.length; i++) {
-        if (/^\d{1,3}$/.test(tds[i])) return parseInt(tds[i], 10);
-      }
-      return null;
-    }
-
-    Object.keys(latestUrls).forEach(function(g) {
-      try {
-        var lHtml = UrlFetchApp.fetch(latestUrls[g], {
-          muteHttpExceptions: true,
-          headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36" }
-        }).getContentText("UTF-8");
-
-        var dateM = lHtml.match(/(\d{1,2}\/\d{1,2}\/\d{4})/);
-        var info = { dateText: dateM ? dateM[1] : "", winnerCount: null, jp1WinnerCount: null, jp2WinnerCount: null };
-        var trRx = /&lt;tr[\s\S]*?&lt;\/tr&gt;/gi;
-        var trM;
-        while ((trM = trRx.exec(lHtml)) !== null) {
-          var rowTxt = trM[0].replace(/&lt;[^&gt;]+&gt;/g, " ").replace(/&amp;nbsp;/g, " ").replace(/\s+/g, " ").trim();
-          if (g === "lotto535" &amp;&amp; /độc\s*đắc|jackpot/i.test(rowTxt) &amp;&amp; info.winnerCount === null) {
-            info.winnerCount = extractWinnerCountFromRow_(trM[0]);
-          } else if (g === "mega645" &amp;&amp; /jackpot/i.test(rowTxt) &amp;&amp; info.winnerCount === null) {
-            info.winnerCount = extractWinnerCountFromRow_(trM[0]);
-          } else if (g === "power655") {
-            if (/jackpot\s*1/i.test(rowTxt) &amp;&amp; info.jp1WinnerCount === null) {
-              info.jp1WinnerCount = extractWinnerCountFromRow_(trM[0]);
-            } else if (/jackpot\s*2/i.test(rowTxt) &amp;&amp; info.jp2WinnerCount === null) {
-              info.jp2WinnerCount = extractWinnerCountFromRow_(trM[0]);
-            }
-          }
-        }
-        latestWinnersOut[g] = info;
-      } catch (eWin) {
-        latestWinnersOut[g] = null;
-      }
-    });
-
     return ContentService
       .createTextOutput(JSON.stringify({
         status: "ok",
         mode: "syncAll",
         syncedAt: new Date().toISOString(),
         rawLines: rawLinesOut,
-        drawsByGame: drawsByGameOut,
-        latestWinners: latestWinnersOut
+        drawsByGame: drawsByGameOut
       }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
@@ -2264,9 +2311,25 @@ function doPost(e) {
         }
       }
 
+      function sanitizeWinnerCountValue(val) {
+        if (typeof val !== 'number' || Number.isNaN(val)) return null;
+        if (val < 0 || val > 10) return null; // Loại bỏ số rác bắt nhầm từ tiền thưởng ở phiên bản cũ
+        return Math.floor(val);
+      }
+
+      function resolveMergedWinnerCount(incomingCount, incomingRed, prevCount) {
+        const cleanIn = sanitizeWinnerCountValue(incomingCount);
+        const cleanPrev = sanitizeWinnerCountValue(prevCount);
+        if (cleanIn !== null) return cleanIn;
+        if (incomingRed === false) return 0;
+        if (incomingRed === true) return cleanPrev !== null && cleanPrev > 0 ? cleanPrev : null;
+        return cleanPrev;
+      }
+
       function loadPersistedDraws() {
         const seed = buildSeedDraws();
         state.way2Data = seed;
+        let cleanedLegacyWinner = false;
         try {
           const rawW1 = window.localStorage.getItem(STORAGE_KEYS.way1);
           if (rawW1) {
@@ -2280,9 +2343,28 @@ function doPost(e) {
             const parsedW2 = JSON.parse(rawW2);
             ['lotto535', 'mega645', 'power655'].forEach((g) => {
               if (Array.isArray(parsedW2[g]) && parsedW2[g].length > 0) {
-                mergeIntoWay2(g, parsedW2[g], false);
+                const sanitized = parsedW2[g].map((item) => {
+                  const wc = sanitizeWinnerCountValue(item.winnerCount);
+                  const j1 = sanitizeWinnerCountValue(item.jp1WinnerCount);
+                  const j2 = sanitizeWinnerCountValue(item.jp2WinnerCount);
+                  if (
+                    (typeof item.winnerCount === 'number' && wc === null) ||
+                    (typeof item.jp1WinnerCount === 'number' && j1 === null) ||
+                    (typeof item.jp2WinnerCount === 'number' && j2 === null)
+                  ) {
+                    cleanedLegacyWinner = true;
+                  }
+                  return {
+                    ...item,
+                    winnerCount: wc,
+                    jp1WinnerCount: j1,
+                    jp2WinnerCount: j2,
+                  };
+                });
+                mergeIntoWay2(g, sanitized, false);
               }
             });
+            if (cleanedLegacyWinner) persistDrawsToStorage();
           }
         } catch (err) {
           // Giữ nguyên dữ liệu gốc
@@ -2298,53 +2380,76 @@ function doPost(e) {
         let changed = 0;
         (incomingList || []).forEach((incoming) => {
           if (!incoming || !Array.isArray(incoming.mainBalls) || incoming.mainBalls.length === 0) return;
-          const key = getDrawUniqueKey(incoming);
+          const sanitizedIncoming = {
+            ...incoming,
+            winnerCount: sanitizeWinnerCountValue(incoming.winnerCount),
+            jp1WinnerCount: sanitizeWinnerCountValue(incoming.jp1WinnerCount),
+            jp2WinnerCount: sanitizeWinnerCountValue(incoming.jp2WinnerCount),
+          };
+          const key = getDrawUniqueKey(sanitizedIncoming);
           const prev = existingMap.get(key);
           if (!prev) {
-            existingMap.set(key, incoming);
+            existingMap.set(key, sanitizedIncoming);
             changed++;
           } else {
             const mergedItem = {
               ...prev,
-              mainBalls: incoming.mainBalls.length ? incoming.mainBalls : prev.mainBalls,
+              mainBalls: sanitizedIncoming.mainBalls.length ? sanitizedIncoming.mainBalls : prev.mainBalls,
               dropOrderBalls:
-                incoming.hasDropOrder && Array.isArray(incoming.dropOrderBalls)
-                  ? incoming.dropOrderBalls
+                sanitizedIncoming.hasDropOrder && Array.isArray(sanitizedIncoming.dropOrderBalls)
+                  ? sanitizedIncoming.dropOrderBalls
                   : prev.dropOrderBalls || null,
               hasDropOrder: Boolean(
-                (incoming.hasDropOrder && Array.isArray(incoming.dropOrderBalls)) ||
+                (sanitizedIncoming.hasDropOrder && Array.isArray(sanitizedIncoming.dropOrderBalls)) ||
                   (prev.hasDropOrder && Array.isArray(prev.dropOrderBalls))
               ),
-              specialBall: incoming.specialBall ?? prev.specialBall,
-              drawId: /^\d+$/.test(String(incoming.drawId || '')) ? String(incoming.drawId).padStart(5, '0') : prev.drawId,
-              jp1Value: incoming.jp1Value || prev.jp1Value,
-              jp2Value: incoming.jp2Value || prev.jp2Value,
-              jpValue: incoming.jpValue || prev.jpValue,
-              docDacValue: incoming.docDacValue || prev.docDacValue,
-              winnerCount:
-                typeof incoming.winnerCount === 'number'
-                  ? incoming.winnerCount
-                  : typeof prev.winnerCount === 'number'
-                    ? prev.winnerCount
+              specialBall: sanitizedIncoming.specialBall ?? prev.specialBall,
+              drawId: /^\d+$/.test(String(sanitizedIncoming.drawId || ''))
+                ? String(sanitizedIncoming.drawId).padStart(5, '0')
+                : prev.drawId,
+              jp1Value: sanitizedIncoming.jp1Value || prev.jp1Value,
+              jp2Value: sanitizedIncoming.jp2Value || prev.jp2Value,
+              jpValue: sanitizedIncoming.jpValue || prev.jpValue,
+              docDacValue: sanitizedIncoming.docDacValue || prev.docDacValue,
+              winnerCount: resolveMergedWinnerCount(
+                sanitizedIncoming.winnerCount,
+                sanitizedIncoming.hasRedWinner,
+                prev.winnerCount
+              ),
+              jp1WinnerCount: resolveMergedWinnerCount(
+                sanitizedIncoming.jp1WinnerCount,
+                sanitizedIncoming.jp1HasRedWinner,
+                prev.jp1WinnerCount
+              ),
+              jp2WinnerCount: resolveMergedWinnerCount(
+                sanitizedIncoming.jp2WinnerCount,
+                sanitizedIncoming.jp2HasRedWinner,
+                prev.jp2WinnerCount
+              ),
+              hasRedWinner:
+                typeof sanitizedIncoming.hasRedWinner === 'boolean'
+                  ? sanitizedIncoming.hasRedWinner
+                  : typeof prev.hasRedWinner === 'boolean'
+                    ? prev.hasRedWinner
                     : null,
-              jp1WinnerCount:
-                typeof incoming.jp1WinnerCount === 'number'
-                  ? incoming.jp1WinnerCount
-                  : typeof prev.jp1WinnerCount === 'number'
-                    ? prev.jp1WinnerCount
+              jp1HasRedWinner:
+                typeof sanitizedIncoming.jp1HasRedWinner === 'boolean'
+                  ? sanitizedIncoming.jp1HasRedWinner
+                  : typeof prev.jp1HasRedWinner === 'boolean'
+                    ? prev.jp1HasRedWinner
                     : null,
-              jp2WinnerCount:
-                typeof incoming.jp2WinnerCount === 'number'
-                  ? incoming.jp2WinnerCount
-                  : typeof prev.jp2WinnerCount === 'number'
-                    ? prev.jp2WinnerCount
+              jp2HasRedWinner:
+                typeof sanitizedIncoming.jp2HasRedWinner === 'boolean'
+                  ? sanitizedIncoming.jp2HasRedWinner
+                  : typeof prev.jp2HasRedWinner === 'boolean'
+                    ? prev.jp2HasRedWinner
                     : null,
-              winnerNote: incoming.winnerNote || prev.winnerNote || '',
-              isJustSynced: Boolean(incoming.isJustSynced),
+              winnerNote: sanitizedIncoming.winnerNote || prev.winnerNote || '',
+              isJustSynced: Boolean(sanitizedIncoming.isJustSynced),
               sourceUrl:
-                incoming.hasDropOrder && incoming.sourceUrl
-                  ? incoming.sourceUrl
-                  : prev.sourceUrl || incoming.sourceUrl,
+                sanitizedIncoming.hasDropOrder && sanitizedIncoming.sourceUrl
+                  ? sanitizedIncoming.sourceUrl
+                  : prev.sourceUrl || sanitizedIncoming.sourceUrl,
             };
             if (JSON.stringify(mergedItem) !== JSON.stringify(prev)) {
               existingMap.set(key, mergedItem);
@@ -2879,47 +2984,52 @@ function doPost(e) {
         const idx = list.findIndex((item) => getDrawUniqueKey(item) === getDrawUniqueKey(draw));
         const newerDraw = idx > 0 ? list[idx - 1] : null;
 
-        // Ưu tiên 1: Số người trúng thực tế được đồng bộ trực tiếp từ nguồn (Apps Script / ketquadientoan / Copy-Dán)
+        // Ưu tiên 1: Trạng thái số tiền thưởng tô màu đỏ trực tiếp từ ketquadientoan.com (không đếm số người)
         if (gameKey === 'power655') {
-          const hasJp1 = typeof draw.jp1WinnerCount === 'number';
-          const hasJp2 = typeof draw.jp2WinnerCount === 'number';
-          if (hasJp1 || hasJp2) {
-            const c1 = hasJp1 ? draw.jp1WinnerCount : 0;
-            const c2 = hasJp2 ? draw.jp2WinnerCount : 0;
-            if (c1 > 0 || c2 > 0) {
-              const parts = [];
-              if (c1 > 0) parts.push(`JP1: ${c1} vé`);
-              if (c2 > 0) parts.push(`JP2: ${c2} vé`);
-              return {
-                status: 'won',
-                label: `Đã có người trúng (${parts.join(' • ')})`,
-                detail: draw.winnerNote || 'Ghi nhận trực tiếp từ kỳ vừa đồng bộ',
-                badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
-              };
-            }
-            return {
-              status: 'none',
-              label: 'Chưa có người trúng (JP1 & JP2)',
-              detail: draw.winnerNote || 'Quỹ tiếp tục tích lũy sang kỳ sau',
-              badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
-            };
-          }
-        } else if (typeof draw.winnerCount === 'number') {
-          if (draw.winnerCount > 0) {
-            const prizeLabel = gameKey === 'lotto535' ? 'Độc đắc' : 'Jackpot';
+          const r1 = draw.jp1HasRedWinner;
+          const r2 = draw.jp2HasRedWinner;
+          const known1 = typeof r1 === 'boolean';
+          const known2 = typeof r2 === 'boolean';
+
+          if (r1 === true || r2 === true) {
+            const hitParts = [];
+            if (r1 === true) hitParts.push('JP1');
+            if (r2 === true) hitParts.push('JP2');
             return {
               status: 'won',
-              label: `Đã có ${draw.winnerCount} người trúng ${prizeLabel}`,
-              detail: draw.winnerNote || 'Ghi nhận trực tiếp từ kỳ vừa đồng bộ',
+              label: `Đã có người trúng (${hitParts.join(' & ')})`,
+              detail: 'Tiền thưởng được tô màu đỏ trên ketquadientoan.com',
               badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
             };
           }
-          return {
-            status: 'none',
-            label: 'Chưa có người trúng',
-            detail: draw.winnerNote || 'Quỹ tiếp tục tích lũy sang kỳ sau',
-            badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
-          };
+          if (known1 && known2 && r1 === false && r2 === false) {
+            return {
+              status: 'none',
+              label: 'Chưa có người trúng',
+              detail: 'Tiền thưởng không tô đỏ — quỹ tiếp tục tích lũy',
+              badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
+            };
+          }
+        } else {
+          const red = draw.hasRedWinner;
+          const prizeLabel = gameKey === 'lotto535' ? 'Độc đắc' : 'Jackpot';
+
+          if (red === true) {
+            return {
+              status: 'won',
+              label: `Đã có người trúng ${prizeLabel}`,
+              detail: 'Tiền thưởng được tô màu đỏ trên ketquadientoan.com',
+              badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+            };
+          }
+          if (red === false) {
+            return {
+              status: 'none',
+              label: 'Chưa có người trúng',
+              detail: 'Tiền thưởng không tô đỏ — quỹ tiếp tục tích lũy',
+              badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
+            };
+          }
         }
 
         // Ưu tiên 2: Tự suy luận theo biến động reset quỹ giải thưởng so với kỳ liền sau (dành cho lịch sử)
@@ -2985,12 +3095,12 @@ function doPost(e) {
           }
         }
 
-        // Trường hợp kỳ mới nhất chưa đồng bộ được cột số lượng vé trúng
+        // Mặc định khi chưa có dấu hiệu tô màu đỏ trên ketquadientoan.com
         return {
-          status: 'pending',
-          label: 'Chưa có dữ liệu số vé trúng',
-          detail: 'Bấm "Đồng bộ Cách 2" (hoặc cập nhật Code.gs mới) để lấy chính xác số người trúng',
-          badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+          status: 'none',
+          label: 'Chưa có người trúng',
+          detail: 'Chưa ghi nhận tiền thưởng tô màu đỏ trên ketquadientoan.com',
+          badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
         };
       }
 
@@ -3801,10 +3911,43 @@ function doPost(e) {
         power655: 'https://www.ketquadientoan.com/ket-qua-xo-so-dien-toan-power-655.html',
       };
 
+      function isRedRgbColor(r, g, b) {
+        return r >= 150 && g <= 105 && b <= 105 && r - Math.max(g, b) >= 65;
+      }
+
+      /** Kiểm tra ô/phần tử HTML có tô màu đỏ (dấu hiệu kỳ có người trúng trên ketquadientoan.com) */
+      function isRedHighlightedHtml(htmlFrag) {
+        const s = String(htmlFrag || '');
+        if (!s) return false;
+        if (/(?:^|[\s;"'])color\s*:\s*(?:red|crimson|firebrick|darkred)\b/i.test(s)) return true;
+        if (/\bcolor\s*=\s*["']?(?:red|crimson|firebrick|darkred)\b/i.test(s)) return true;
+        for (const hm of s.matchAll(/(?:color\s*[:=]\s*["']?)(#(?:[0-9a-f]{6}|[0-9a-f]{3}))\b/gi)) {
+          let hex = hm[1].slice(1);
+          if (hex.length === 3) {
+            hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+          }
+          const r = parseInt(hex.slice(0, 2), 16);
+          const g = parseInt(hex.slice(2, 4), 16);
+          const b = parseInt(hex.slice(4, 6), 16);
+          if (isRedRgbColor(r, g, b)) return true;
+        }
+        for (const rm of s.matchAll(/color\s*:\s*rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})/gi)) {
+          if (isRedRgbColor(parseInt(rm[1], 10), parseInt(rm[2], 10), parseInt(rm[3], 10))) return true;
+        }
+        if (
+          /class\s*=\s*["'][^"']*\b(?:text-danger|text-red|cl-red|color-red|font-red|mau-do|do|red|trung-thuong|has-winner|bg-danger|label-danger)\b[^"']*["']/i.test(
+            s
+          )
+        ) {
+          return true;
+        }
+        return false;
+      }
+
       function htmlToCleanLines(rawInput) {
         let str = String(rawInput || '');
 
-        // Ưu tiên dùng DOMParser để đọc nguyên vẹn từng hàng <tr> (tránh dính bóng nằm trong <span>/<div>)
+        // Ưu tiên dùng DOMParser để đọc nguyên vẹn từng hàng <tr> và nhận diện ô tiền thưởng tô màu đỏ
         if (/<html|<table|<tr|<td|<tbody|<body/i.test(str) && typeof DOMParser !== 'undefined') {
           try {
             const doc = new DOMParser().parseFromString(str, 'text/html');
@@ -3812,19 +3955,28 @@ function doPost(e) {
 
             const trLines = [];
             doc.querySelectorAll('tr').forEach((tr) => {
-              const cells = Array.from(tr.querySelectorAll('th, td')).map((cell) => {
+              const rawCells = Array.from(tr.querySelectorAll('th, td'));
+              const redFlags = [];
+              const cells = rawCells.map((cell, cIdx) => {
                 // Chèn khoảng trắng giữa các thẻ con (span/div bóng) để không bị dính số 021323
                 const spacedHtml = cell.innerHTML.replace(/<[^>]+>/g, ' ');
-                return spacedHtml
+                const cleanCell = spacedHtml
                   .replace(/&nbsp;/gi, ' ')
                   .replace(/&amp;/gi, '&')
                   .replace(/\s+/g, ' ')
                   .trim();
+                if (cIdx >= 2 && extractJackpotValuesVnd(cleanCell).length > 0) {
+                  redFlags.push(isRedHighlightedHtml(cell.outerHTML) ? 'Y' : 'N');
+                }
+                return cleanCell;
               });
-              const line = (cells.length ? cells.join(' | ') : (tr.textContent || ''))
+              let line = (cells.length ? cells.join(' | ') : (tr.textContent || ''))
                 .replace(/\s+/g, ' ')
                 .trim();
               if (line && /\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}/.test(line) && !FIXED_PRIZE_REGEX.test(line)) {
+                if (redFlags.length > 0) {
+                  line += ` __REDFLAGS:${redFlags.join(',')}__`;
+                }
                 trLines.push(line);
               }
             });
@@ -3907,8 +4059,9 @@ function doPost(e) {
           work = work.slice(dateIdx);
         }
 
-        // Bước 1: Loại bỏ link Markdown, tên game, ngày, giờ, thứ, tiền thưởng và mã kỳ có dấu #
+        // Bước 1: Loại bỏ cờ đánh dấu nội bộ, link Markdown, tên game, ngày, giờ, thứ, tiền thưởng và mã kỳ có dấu #
         let cleaned = work
+          .replace(/__REDFLAGS:[YN,]+__/g, ' ')
           .replace(/\[([^\]]*)\]\([^)]*\)/g, ' $1 ')
           .replace(/(?:lotto\s*)?5\s*[\/\-]\s*35|(?:mega\s*)?6\s*[\/\-]\s*45|(?:power\s*)?6\s*[\/\-]\s*55/gi, ' ')
           .replace(/\d{1,2}[\/\-]\d{1,2}[\/\-]\d{4}/g, ' ')
@@ -4019,6 +4172,22 @@ function doPost(e) {
             if (moneyVals[1]) prizeFields.jp2Value = moneyVals[1];
           }
 
+          const redFlagMatch = combined.match(/__REDFLAGS:([YN,]+)__/);
+          const winnerFields = {};
+          if (redFlagMatch) {
+            const flags = redFlagMatch[1].split(',');
+            if (gameKey === 'power655') {
+              if (flags[0] === 'Y' || flags[0] === 'N') {
+                winnerFields.jp1HasRedWinner = flags[0] === 'Y';
+              }
+              if (flags[1] === 'Y' || flags[1] === 'N') {
+                winnerFields.jp2HasRedWinner = flags[1] === 'Y';
+              }
+            } else if (flags[0] === 'Y' || flags[0] === 'N') {
+              winnerFields.hasRedWinner = flags[0] === 'Y';
+            }
+          }
+
           draws.push({
             game: gameKey,
             drawId,
@@ -4029,6 +4198,7 @@ function doPost(e) {
             hasDropOrder: false,
             specialBall: foundBalls.sp !== null ? padBall(foundBalls.sp) : null,
             ...prizeFields,
+            ...winnerFields,
             sourceUrl: sourceLabel,
           });
         }
@@ -4054,12 +4224,6 @@ function doPost(e) {
         });
         if (result.draws[0]) {
           result.draws[0].isJustSynced = true;
-          const winInfo = extractLatestWinnerInfoFromHtml(rawText, result.gameKey);
-          if (winInfo) {
-            if (typeof winInfo.winnerCount === 'number') result.draws[0].winnerCount = winInfo.winnerCount;
-            if (typeof winInfo.jp1WinnerCount === 'number') result.draws[0].jp1WinnerCount = winInfo.jp1WinnerCount;
-            if (typeof winInfo.jp2WinnerCount === 'number') result.draws[0].jp2WinnerCount = winInfo.jp2WinnerCount;
-          }
         }
 
         const changed = mergeIntoWay2(result.gameKey, result.draws, true);
@@ -4121,14 +4285,8 @@ function doPost(e) {
       async function fetchGameAllDrawsViaGateways(gameKey, targetUrl, fallbackLatestUrl) {
         const buildGateways = (urlToFetch) => {
           const encoded = encodeURIComponent(urlToFetch);
+          // Ưu tiên các cổng giữ nguyên HTML gốc (để đọc chính xác màu đỏ tiền thưởng trên ketquadientoan.com)
           const list = [
-            {
-              name: 'Jina Reader',
-              url: `https://r.jina.ai/${urlToFetch}`,
-              headers: { Accept: 'text/plain' },
-              timeoutMs: 22000,
-              extract: async (resp) => await resp.text(),
-            },
             {
               name: 'AllOrigins JSON',
               url: `https://api.allorigins.win/get?url=${encoded}`,
@@ -4148,6 +4306,13 @@ function doPost(e) {
               name: 'Cors.lol',
               url: `https://api.cors.lol/?url=${encoded}`,
               timeoutMs: 16000,
+              extract: async (resp) => await resp.text(),
+            },
+            {
+              name: 'Jina Reader',
+              url: `https://r.jina.ai/${urlToFetch}`,
+              headers: { Accept: 'text/plain' },
+              timeoutMs: 22000,
               extract: async (resp) => await resp.text(),
             },
           ];
@@ -4195,35 +4360,6 @@ function doPost(e) {
               ).draws;
               if (parsed.length > 0) {
                 p2State.preferredGateway = gw.name;
-                const directWinInfo = extractLatestWinnerInfoFromHtml(rawBody, gameKey);
-                if (directWinInfo && parsed[0]) {
-                  if (typeof directWinInfo.winnerCount === 'number') parsed[0].winnerCount = directWinInfo.winnerCount;
-                  if (typeof directWinInfo.jp1WinnerCount === 'number') parsed[0].jp1WinnerCount = directWinInfo.jp1WinnerCount;
-                  if (typeof directWinInfo.jp2WinnerCount === 'number') parsed[0].jp2WinnerCount = directWinInfo.jp2WinnerCount;
-                } else if (!isFallback && fallbackLatestUrl && parsed[0]) {
-                  // Nạp nhanh trang chi tiết kỳ mới nhất qua chính cổng đang thông để lấy số vé trúng
-                  try {
-                    const latestGw = buildGateways(fallbackLatestUrl).find((x) => x.name === gw.name);
-                    if (latestGw) {
-                      const ctrlW = new AbortController();
-                      const timerW = setTimeout(() => ctrlW.abort(), 9000);
-                      const respW = await fetch(latestGw.url, {
-                        signal: ctrlW.signal,
-                        headers: latestGw.headers || undefined,
-                      });
-                      clearTimeout(timerW);
-                      if (respW.ok) {
-                        const bodyW = await latestGw.extract(respW);
-                        const wInfo = extractLatestWinnerInfoFromHtml(bodyW, gameKey);
-                        if (wInfo) {
-                          if (typeof wInfo.winnerCount === 'number') parsed[0].winnerCount = wInfo.winnerCount;
-                          if (typeof wInfo.jp1WinnerCount === 'number') parsed[0].jp1WinnerCount = wInfo.jp1WinnerCount;
-                          if (typeof wInfo.jp2WinnerCount === 'number') parsed[0].jp2WinnerCount = wInfo.jp2WinnerCount;
-                        }
-                      }
-                    }
-                  } catch (_ignoreWinErr) {}
-                }
                 return { draws: parsed, via: `${gw.name}${isFallback ? ' [latest]' : ''}` };
               }
               errors.push(`${gw.name}${isFallback ? ' [latest]' : ''}: không tách được kỳ quay`);
@@ -4238,49 +4374,123 @@ function doPost(e) {
         return { draws: [], via: null };
       }
 
+      function normalizeDateDdMmYyyy(rawDate) {
+        const m = String(rawDate || '').match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+        if (!m) return '';
+        return `${m[1].padStart(2, '0')}/${m[2].padStart(2, '0')}/${m[3]}`;
+      }
+
+      function applyLatestWinnerInfoToDraws(draws, winInfo, gameKey) {
+        if (!winInfo || !Array.isArray(draws) || draws.length === 0) return;
+        const targetDate = normalizeDateDdMmYyyy(winInfo.dateText);
+        const targetSlot = winInfo.slot ? String(winInfo.slot).toUpperCase() : '';
+
+        let targetDraw = null;
+        if (targetDate) {
+          targetDraw =
+            draws.find((d) => {
+              const sameDate = String(d.dateText || '').includes(targetDate);
+              if (!sameDate) return false;
+              if (gameKey === 'lotto535' && targetSlot && d.slot) {
+                return String(d.slot).toUpperCase() === targetSlot;
+              }
+              return true;
+            }) || null;
+        } else {
+          targetDraw = draws[0];
+        }
+        if (!targetDraw) return;
+
+        const wc = sanitizeWinnerCountValue(winInfo.winnerCount);
+        const c1 = sanitizeWinnerCountValue(winInfo.jp1WinnerCount);
+        const c2 = sanitizeWinnerCountValue(winInfo.jp2WinnerCount);
+
+        if (gameKey === 'power655') {
+          if (c1 !== null) {
+            targetDraw.jp1WinnerCount = c1;
+            targetDraw.jp1HasRedWinner = c1 > 0;
+          }
+          if (c2 !== null) {
+            targetDraw.jp2WinnerCount = c2;
+            targetDraw.jp2HasRedWinner = c2 > 0;
+          }
+        } else if (wc !== null) {
+          targetDraw.winnerCount = wc;
+          targetDraw.hasRedWinner = wc > 0;
+        }
+      }
+
       function extractLatestWinnerInfoFromHtml(rawHtml, gameKey) {
         const str = String(rawHtml || '');
         if (!str) return null;
-        const info = { winnerCount: null, jp1WinnerCount: null, jp2WinnerCount: null };
 
-        // Bắt theo bảng HTML cơ cấu giải thưởng nếu có thẻ <tr>
-        const trMatches = str.match(/<tr[\s\S]*?<\/tr>/gi) || [];
-        trMatches.forEach((tr) => {
-          const text = tr.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
-          const tdMatches = [...tr.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map((m) =>
-            m[1].replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim()
-          );
-          const countCell = tdMatches.slice(1).find((c) => /^\d{1,3}$/.test(c));
-          const cnt = countCell !== undefined ? parseInt(countCell, 10) : null;
-          if (cnt === null) return;
+        const dateM = str.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+        const normDate = dateM ? `${dateM[1].padStart(2, '0')}/${dateM[2].padStart(2, '0')}/${dateM[3]}` : '';
+        let slotText = '';
+        if (gameKey === 'lotto535' && dateM) {
+          const nearDate = str
+            .slice(Math.max(0, dateM.index - 120), dateM.index + 160)
+            .replace(/<[^>]+>/g, ' ');
+          if (/13\s*h|13:00/i.test(nearDate)) slotText = '13H';
+          else if (/21\s*h|21:00/i.test(nearDate)) slotText = '21H';
+        }
 
-          if (gameKey === 'lotto535' && /độc\s*đắc|jackpot/i.test(text) && info.winnerCount === null) {
+        const info = {
+          dateText: normDate,
+          slot: slotText,
+          winnerCount: null,
+          jp1WinnerCount: null,
+          jp2WinnerCount: null,
+        };
+
+        const assignRowWinner = (rowText, cells) => {
+          if (!Array.isArray(cells) || cells.length < 3) return;
+          // Chỉ nhận dòng thuộc bảng cơ cấu giải thưởng (có cột tiền >= 500 triệu hoặc ghi "tỷ")
+          let moneyIdx = -1;
+          for (let i = cells.length - 1; i >= 1; i--) {
+            if (extractJackpotValuesVnd(cells[i]).length > 0 || /\d+\s*tỷ/i.test(cells[i])) {
+              moneyIdx = i;
+              break;
+            }
+          }
+          if (moneyIdx < 2) return;
+
+          // Cột SL giải nằm ngay trước ô giá trị giải thưởng (chỉ nhận số nguyên 0..10)
+          const slRaw = String(cells[moneyIdx - 1] || '').replace(/[.,\s]/g, '');
+          if (!/^\d{1,2}$/.test(slRaw)) return;
+          const cnt = parseInt(slRaw, 10);
+          if (cnt < 0 || cnt > 10) return;
+
+          if (gameKey === 'lotto535' && /độc\s*đắc|jackpot/i.test(rowText) && info.winnerCount === null) {
             info.winnerCount = cnt;
-          } else if (gameKey === 'mega645' && /jackpot/i.test(text) && info.winnerCount === null) {
+          } else if (gameKey === 'mega645' && /jackpot/i.test(rowText) && info.winnerCount === null) {
             info.winnerCount = cnt;
           } else if (gameKey === 'power655') {
-            if (/jackpot\s*1/i.test(text) && info.jp1WinnerCount === null) info.jp1WinnerCount = cnt;
-            if (/jackpot\s*2/i.test(text) && info.jp2WinnerCount === null) info.jp2WinnerCount = cnt;
+            if (/jackpot\s*1/i.test(rowText) && info.jp1WinnerCount === null) info.jp1WinnerCount = cnt;
+            if (/jackpot\s*2/i.test(rowText) && info.jp2WinnerCount === null) info.jp2WinnerCount = cnt;
           }
-        });
+        };
 
-        // Dự phòng cho nội dung Markdown / Copy-Dán (Jina Reader hoặc dán văn bản)
-        if (gameKey === 'power655') {
-          if (info.jp1WinnerCount === null) {
-            const m1 = str.match(/jackpot\s*1[^\n\r]{0,60}?\b(\d{1,2})\b/i);
-            if (m1) info.jp1WinnerCount = parseInt(m1[1], 10);
-          }
-          if (info.jp2WinnerCount === null) {
-            const m2 = str.match(/jackpot\s*2[^\n\r]{0,60}?\b(\d{1,2})\b/i);
-            if (m2) info.jp2WinnerCount = parseInt(m2[1], 10);
-          }
-        } else if (info.winnerCount === null) {
-          const rx =
-            gameKey === 'lotto535'
-              ? /(?:độc\s*đắc|jackpot)[^\n\r]{0,60}?\b(\d{1,2})\b/i
-              : /jackpot[^\n\r]{0,60}?\b(\d{1,2})\b/i;
-          const m = str.match(rx);
-          if (m) info.winnerCount = parseInt(m[1], 10);
+        // Nhánh 1: Bảng HTML chuẩn (<tr> / <td>)
+        if (/<tr/i.test(str)) {
+          const trMatches = str.match(/<tr[\s\S]*?<\/tr>/gi) || [];
+          trMatches.forEach((tr) => {
+            const text = tr.replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim();
+            const tdMatches = [...tr.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map((m) =>
+              m[1].replace(/<[^>]+>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/\s+/g, ' ').trim()
+            );
+            assignRowWinner(text, tdMatches);
+          });
+        } else {
+          // Nhánh 2: Bảng Markdown chuẩn có dấu | (từ Jina Reader) — kiểm tra đúng cột SL giải cạnh cột tiền thưởng
+          str.split(/\r?\n/).forEach((line) => {
+            if (!line.includes('|')) return;
+            const cells = line
+              .split('|')
+              .map((c) => c.replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim())
+              .filter((c) => c.length > 0);
+            assignRowWinner(line, cells);
+          });
         }
 
         const hasAny = info.winnerCount !== null || info.jp1WinnerCount !== null || info.jp2WinnerCount !== null;
@@ -4314,7 +4524,18 @@ function doPost(e) {
                         const moneyStr = Array.isArray(item.moneyVals)
                           ? item.moneyVals.map((v) => new Intl.NumberFormat('vi-VN').format(v)).join(' | ')
                           : '';
-                        return `${item.dateText || ''} ${item.slot || ''} | ${ballsStr} | ${moneyStr}`;
+                        let redTag = '';
+                        if (
+                          g === 'power655' &&
+                          (typeof item.jp1HasRedWinner === 'boolean' || typeof item.jp2HasRedWinner === 'boolean')
+                        ) {
+                          const f1 = item.jp1HasRedWinner ? 'Y' : 'N';
+                          const f2 = item.jp2HasRedWinner ? 'Y' : 'N';
+                          redTag = ` __REDFLAGS:${f1},${f2}__`;
+                        } else if (typeof item.hasRedWinner === 'boolean') {
+                          redTag = ` __REDFLAGS:${item.hasRedWinner ? 'Y' : 'N'}__`;
+                        }
+                        return `${item.dateText || ''} ${item.slot || ''} | ${ballsStr} | ${moneyStr}${redTag}`;
                       })
                       .join('\n');
                     parsedByGame[g] = parseNoProxyTextForGame(reconstructed, g, 'Google Apps Script (ketquadientoan)').draws;
@@ -4323,17 +4544,6 @@ function doPost(e) {
                     parsedByGame[g] = parseNoProxyTextForGame(lines, g, 'Google Apps Script (ketquadientoan)').draws;
                   }
                 });
-                if (json.latestWinners) {
-                  ['lotto535', 'mega645', 'power655'].forEach((g) => {
-                    const lw = json.latestWinners[g];
-                    const newest = parsedByGame[g]?.[0];
-                    if (lw && newest) {
-                      if (typeof lw.winnerCount === 'number') newest.winnerCount = lw.winnerCount;
-                      if (typeof lw.jp1WinnerCount === 'number') newest.jp1WinnerCount = lw.jp1WinnerCount;
-                      if (typeof lw.jp2WinnerCount === 'number') newest.jp2WinnerCount = lw.jp2WinnerCount;
-                    }
-                  });
-                }
                 const sumT1 = parsedByGame.lotto535.length + parsedByGame.mega645.length + parsedByGame.power655.length;
                 if (sumT1 > 0) {
                   tierUsed = 'Tầng 1: Google Apps Script';
@@ -8158,6 +8368,459 @@ function doPost(e) {
       bindPart5Events();
       renderAllScienceViews();
       addSyncLog('info', 'Khởi tạo Phần 5 (Scientific Edition v5.1 — Exact Kelly, FPC χ² & Schönheim Cover) thành công — Kích hoạt Radar EV/Roll-down 12 tỷ, Covering Design Bậc 3, Kiểm định χ²/Entropy & Ngược Đám Đông.');
+    })();
+  </script>
+  <!-- [PHẦN BỔ SUNG: HỢP NHẤT TẤT CẢ CÁC DỰ ĐOÁN → 3 BỘ SỐ DUY NHẤT] -->
+  <script>
+    (function () {
+      'use strict';
+
+      const App = window.VietlottApp;
+      const P3 = window.VietlottPart3;
+      if (!App || !P3) return;
+
+      const {
+        state,
+        VIETLOTT_RULES,
+        padBall,
+        escapeHtml,
+        formatTimestamp,
+        copyTextReliable,
+        showToast,
+        addSyncLog,
+        computeDropPositionStats,
+        renderBallElement,
+      } = App;
+
+      const {
+        qState,
+        FACTOR_PROFILES,
+        evaluateGeometry,
+        evaluateAntiPopularity,
+        runQuantAnalysis,
+      } = P3;
+
+      const VAULT_STORAGE_KEY = 'vietlott_hub_v4_prediction_vault';
+
+      const ensState = {
+        gameKey: qState.gameKey || 'lotto535',
+        lastResult: null,
+      };
+
+      function readVaultTicketsForGame(gameKey) {
+        try {
+          const P4 = window.VietlottPart4;
+          let arr = P4?.p4State?.vault;
+          if (!Array.isArray(arr)) {
+            const raw = window.localStorage.getItem(VAULT_STORAGE_KEY);
+            arr = raw ? JSON.parse(raw) : [];
+          }
+          if (!Array.isArray(arr)) return [];
+          const out = [];
+          arr.forEach((batch) => {
+            if (batch && batch.gameKey === gameKey && Array.isArray(batch.tickets)) {
+              batch.tickets.forEach((tk) => {
+                if (Array.isArray(tk.mainBalls) && tk.mainBalls.length > 0) {
+                  out.push({
+                    source: 'Kho Dự Đoán',
+                    weight: 1.15,
+                    nums: tk.mainBalls.map((b) => parseInt(b, 10)).filter((n) => !Number.isNaN(n)),
+                    special: tk.specialBall ? parseInt(tk.specialBall, 10) : null,
+                  });
+                }
+              });
+            }
+          });
+          return out;
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function computeMasterEnsembleTop3(gameKey) {
+        const rule = VIETLOTT_RULES[gameKey];
+        const M = rule.mainMax;
+        const K = rule.mainCount;
+        const latestNums = (state.way2Data[gameKey]?.[0]?.mainBalls || []).map((b) => parseInt(b, 10));
+
+        // 1. Thu thập dự đoán từ TẤT CẢ 4 cấu hình QUANT v5.0 (Bộ Vàng + Dàn Phủ)
+        const profileKeys = Object.keys(FACTOR_PROFILES);
+        const allPredictedTickets = [];
+        const quantScoreAccum = {};
+        const voteWeightAccum = {};
+        const specialAccum = {};
+        for (let x = 1; x <= M; x++) {
+          quantScoreAccum[x] = 0;
+          voteWeightAccum[x] = 0;
+        }
+        if (rule.hasSpecial) {
+          for (let s = 1; s <= rule.specialMax; s++) specialAccum[s] = 0;
+        }
+
+        let quantModelsCount = 0;
+        profileKeys.forEach((prof) => {
+          const res = runQuantAnalysis({
+            gameKey,
+            profile: prof,
+            windowSize: qState.windowSize || '50',
+            poolSize: 10,
+            ticketCount: 6,
+            dryRun: true,
+          });
+          if (!res) return;
+          quantModelsCount++;
+
+          const profBoost = prof === qState.profile ? 1.35 : 1.0;
+
+          // Cộng dồn điểm định lượng gốc S(x)
+          res.allMainByNum.forEach((item) => {
+            quantScoreAccum[item.num] += item.score100 * profBoost;
+          });
+
+          // Cộng dồn từ Top 3 Bộ Số Vàng
+          res.goldenSets.forEach((gs, idx) => {
+            const w = (idx === 0 ? 2.6 : idx === 1 ? 2.1 : 1.7) * profBoost;
+            allPredictedTickets.push({
+              source: `QUANT ${prof} • Vàng #${gs.rank}`,
+              weight: w,
+              nums: gs.nums,
+              special: gs.specialBall ? parseInt(gs.specialBall, 10) : null,
+            });
+            gs.nums.forEach((n) => {
+              voteWeightAccum[n] += w;
+            });
+            if (rule.hasSpecial && gs.specialBall) {
+              const sp = parseInt(gs.specialBall, 10);
+              if (specialAccum[sp] !== undefined) specialAccum[sp] += w * 1.4;
+            }
+          });
+
+          // Cộng dồn từ Dàn Quay Phủ (Abbreviated Wheel)
+          res.wheel.tickets.forEach((tk) => {
+            const w = 1.05 * profBoost;
+            allPredictedTickets.push({
+              source: `QUANT ${prof} • Phủ #${tk.index}`,
+              weight: w,
+              nums: tk.nums,
+              special: tk.specialBall ? parseInt(tk.specialBall, 10) : null,
+            });
+            tk.nums.forEach((n) => {
+              voteWeightAccum[n] += w;
+            });
+            if (rule.hasSpecial && tk.specialBall) {
+              const sp = parseInt(tk.specialBall, 10);
+              if (specialAccum[sp] !== undefined) specialAccum[sp] += w;
+            }
+          });
+
+          if (rule.hasSpecial && Array.isArray(res.specialRanking)) {
+            res.specialRanking.slice(0, 6).forEach((sr, idx) => {
+              if (specialAccum[sr.num] !== undefined) {
+                specialAccum[sr.num] += (sr.score100 / 40) * (1 - idx * 0.1) * profBoost;
+              }
+            });
+          }
+        });
+
+        // 2. Cộng dồn từ Kho Dự Đoán đã lưu (Prediction Vault)
+        const vaultTickets = readVaultTicketsForGame(gameKey);
+        vaultTickets.forEach((tk) => {
+          allPredictedTickets.push(tk);
+          tk.nums.forEach((n) => {
+            if (voteWeightAccum[n] !== undefined) voteWeightAccum[n] += tk.weight;
+          });
+          if (rule.hasSpecial && tk.special && specialAccum[tk.special] !== undefined) {
+            specialAccum[tk.special] += tk.weight;
+          }
+        });
+
+        // 3. Cộng dồn từ Thống kê Thứ tự rớt bóng lồng cầu (3 Google Sheets) nếu đã đồng bộ
+        const dropStats = computeDropPositionStats(gameKey);
+        let dropBonusApplied = false;
+        if (dropStats && dropStats.total > 0) {
+          dropBonusApplied = true;
+          dropStats.positions.forEach((pos) => {
+            pos.topBalls.slice(0, 3).forEach((tb, rankIdx) => {
+              const num = parseInt(tb.ball, 10);
+              if (voteWeightAccum[num] !== undefined) {
+                voteWeightAccum[num] += (3 - rankIdx) * 0.85;
+              }
+            });
+          });
+          if (rule.hasSpecial && dropStats.specialStats) {
+            dropStats.specialStats.topBalls.slice(0, 3).forEach((tb, rankIdx) => {
+              const sp = parseInt(tb.ball, 10);
+              if (specialAccum[sp] !== undefined) specialAccum[sp] += (3 - rankIdx) * 1.1;
+            });
+          }
+        }
+
+        // 4. Chuẩn hóa Điểm Đồng Thuận Meta M(x) về thang 0–100 cho từng quả bóng
+        const maxQ = Math.max(1e-6, ...Object.values(quantScoreAccum));
+        const maxV = Math.max(1e-6, ...Object.values(voteWeightAccum));
+        const ballRanking = [];
+        for (let x = 1; x <= M; x++) {
+          const qNorm = (quantScoreAccum[x] / maxQ) * 100;
+          const vNorm = (voteWeightAccum[x] / maxV) * 100;
+          const antiBonus = x > 31 ? 6 : x > 12 ? 2.5 : 0;
+          const metaScore = 0.52 * vNorm + 0.42 * qNorm + antiBonus;
+          ballRanking.push({
+            num: x,
+            ball: padBall(x),
+            metaScore,
+            votePct:
+              allPredictedTickets.length > 0
+                ? (allPredictedTickets.filter((t) => t.nums.includes(x)).length / allPredictedTickets.length) * 100
+                : 0,
+          });
+        }
+        ballRanking.sort((a, b) => b.metaScore - a.metaScore || a.num - b.num);
+
+        // Xếp hạng Số Đặc Biệt đồng thuận
+        let specialRanked = [];
+        if (rule.hasSpecial) {
+          specialRanked = Object.keys(specialAccum)
+            .map((k) => ({ num: parseInt(k, 10), score: specialAccum[k] }))
+            .sort((a, b) => b.score - a.score || a.num - b.num);
+        }
+
+        // 5. Quét toàn bộ tổ hợp C(P, K) trong Top 14 bóng đồng thuận cao nhất để chọn 3 bộ số DUY NHẤT tối ưu nhất
+        const pool = ballRanking.slice(0, Math.min(14, ballRanking.length));
+        const metaLookup = new Map(ballRanking.map((r) => [r.num, r.metaScore]));
+        const totalTicketWeight = allPredictedTickets.reduce((acc, t) => acc + t.weight, 0) || 1;
+
+        const candidates = [];
+        const combo = [];
+        function dfs(startIdx) {
+          if (combo.length === K) {
+            const sorted = [...combo].sort((a, b) => a - b);
+            const avgMeta = sorted.reduce((acc, n) => acc + (metaLookup.get(n) || 0), 0) / K;
+            const geo = evaluateGeometry(sorted, gameKey);
+            const antiPop = evaluateAntiPopularity(sorted, gameKey, latestNums);
+
+            // Điểm hỗ trợ trực tiếp từ toàn bộ các dàn vé dự đoán
+            let supportSum = 0;
+            for (let i = 0; i < allPredictedTickets.length; i++) {
+              const tk = allPredictedTickets[i];
+              let hit = 0;
+              for (let j = 0; j < sorted.length; j++) {
+                if (tk.nums.includes(sorted[j])) hit++;
+              }
+              if (hit >= 2) supportSum += tk.weight * (hit / K) * (hit >= 3 ? 1.5 : 1.0);
+            }
+            const supportScore = Math.min(100, (supportSum / totalTicketWeight) * 145);
+
+            const finalScore =
+              0.45 * avgMeta +
+              0.25 * supportScore +
+              0.15 * antiPop.score +
+              (geo.allPassed ? 15 : geo.passedCount * 2.2);
+
+            candidates.push({
+              key: sorted.join('-'),
+              nums: sorted,
+              avgMeta,
+              supportScore,
+              finalScore,
+              geo,
+              antiPop,
+            });
+            return;
+          }
+          for (let i = startIdx; i < pool.length; i++) {
+            combo.push(pool[i].num);
+            dfs(i + 1);
+            combo.pop();
+          }
+        }
+        dfs(0);
+
+        candidates.sort((a, b) => b.finalScore - a.finalScore);
+
+        // Tuyển chọn ĐÚNG 3 bộ số DUY NHẤT (không trùng bộ, giao tối đa K-2 bóng giữa các bộ)
+        const selected = [];
+        const maxOverlap = Math.max(1, K - 2);
+        const usedSpecials = new Set();
+
+        for (let i = 0; i < candidates.length && selected.length < 3; i++) {
+          const cand = candidates[i];
+          const tooClose = selected.some((s) => cand.nums.filter((n) => s.nums.includes(n)).length > maxOverlap);
+          if (tooClose) continue;
+
+          let spBall = null;
+          if (rule.hasSpecial && specialRanked.length > 0) {
+            const validSp =
+              specialRanked.find(
+                (sr) => !usedSpecials.has(sr.num) && (rule.specialCanRepeatMain || !cand.nums.includes(sr.num))
+              ) ||
+              specialRanked.find((sr) => rule.specialCanRepeatMain || !cand.nums.includes(sr.num)) ||
+              specialRanked[0];
+            if (validSp) {
+              usedSpecials.add(validSp.num);
+              spBall = padBall(validSp.num);
+            }
+          }
+
+          selected.push({
+            rank: selected.length + 1,
+            nums: cand.nums,
+            mainBalls: cand.nums.map(padBall),
+            specialBall: spBall,
+            finalScore: cand.finalScore,
+            avgMeta: cand.avgMeta,
+            supportScore: cand.supportScore,
+            geo: cand.geo,
+            antiPop: cand.antiPop,
+          });
+        }
+
+        const result = {
+          generatedAt: formatTimestamp(new Date()),
+          gameKey,
+          rule,
+          quantModelsCount,
+          totalTicketsAnalyzed: allPredictedTickets.length,
+          vaultTicketsCount: vaultTickets.length,
+          dropBonusApplied,
+          topConsensusBalls: ballRanking.slice(0, 10),
+          top3Sets: selected,
+        };
+        ensState.lastResult = result;
+        return result;
+      }
+
+      function renderMasterEnsembleUI() {
+        const sel = document.getElementById('ensGameSelect');
+        if (sel) sel.value = ensState.gameKey;
+
+        const res = computeMasterEnsembleTop3(ensState.gameKey);
+        if (!res) return;
+
+        const bar = document.getElementById('ensSourceBreakdownBar');
+        const grid = document.getElementById('ensTop3CardsGrid');
+        const ballsBar = document.getElementById('ensConsensusBallsBar');
+
+        if (bar) {
+          bar.innerHTML = `
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2 py-0.5 rounded-md border font-extrabold ${res.rule.badgeClass}">${escapeHtml(res.rule.name)}</span>
+              <span>Đã hợp nhất: <strong>${res.totalTicketsAnalyzed} vé dự đoán</strong> từ <strong>${res.quantModelsCount} cấu hình QUANT</strong></span>
+              <span>•</span>
+              <span>Kho Dự Đoán: <strong>${res.vaultTicketsCount} vé</strong></span>
+              <span>•</span>
+              <span>Lồng cầu Sheets: <strong>${res.dropBonusApplied ? 'Đã cộng hưởng' : 'Mặc định'}</strong></span>
+            </div>
+            <span class="tabular-nums text-emerald-700 font-bold">Cập nhật: ${escapeHtml(res.generatedAt)}</span>
+          `;
+        }
+
+        if (grid) {
+          grid.innerHTML = res.top3Sets
+            .map((item) => {
+              const g = item.geo;
+              const isFirst = item.rank === 1;
+              return `
+                <article class="rounded-2xl border-2 ${isFirst ? 'border-amber-400 bg-gradient-to-b from-amber-50/60 to-white' : 'border-emerald-200 bg-slate-50/50'} p-4 space-y-3 flex flex-col justify-between shadow-sm">
+                  <div class="space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${isFirst ? 'bg-amber-400 text-slate-950' : 'bg-emerald-700 text-white'}">
+                        Bộ Hợp Nhất #${item.rank}
+                      </span>
+                      <span class="text-xs font-extrabold text-emerald-800 tabular-nums">
+                        Điểm Hợp Nhất: ${item.finalScore.toFixed(1)}
+                      </span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      ${item.mainBalls.map((b) => renderBallElement(b, res.rule.mainBallClass, 'sm')).join('')}
+                      ${item.specialBall ? `<span class="h-5 w-px bg-slate-300 mx-0.5"></span>${renderBallElement(item.specialBall, res.rule.specialBallClass, 'sm')}` : ''}
+                    </div>
+                  </div>
+                  <div class="pt-2.5 border-t border-slate-200/80 grid grid-cols-2 gap-1.5 text-[11px] tabular-nums">
+                    <div class="text-slate-600">Đồng thuận Meta: <strong class="text-emerald-700">${item.avgMeta.toFixed(1)}đ</strong></div>
+                    <div class="text-slate-600">Hội tụ dàn vé: <strong class="text-indigo-700">${item.supportScore.toFixed(0)}%</strong></div>
+                    <div class="text-slate-600">Tổng / AC: <strong>${g.sum} / ${g.ac}</strong></div>
+                    <div class="text-slate-600">Độc bản: <strong class="text-amber-700">${item.antiPop.score}/100</strong></div>
+                    <div class="col-span-2 flex items-center justify-between pt-1">
+                      <span class="text-[10px] text-slate-500">C/L: <strong>${g.evenCount}/${g.oddCount}</strong> • Cao/Thấp: <strong>${g.highCount}/${g.lowCount}</strong></span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${g.allPassed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                        Hình học ${g.passedCount}/5
+                      </span>
+                    </div>
+                  </div>
+                </article>
+              `;
+            })
+            .join('');
+        }
+
+        if (ballsBar) {
+          ballsBar.innerHTML = `
+            <span class="font-extrabold text-slate-700">Top 10 bóng đồng thuận cao nhất toàn hệ thống:</span>
+            ${res.topConsensusBalls
+              .map(
+                (b) =>
+                  `<span class="px-2 py-0.5 rounded-lg bg-white border border-emerald-200 text-emerald-800 font-mono text-[11px] font-extrabold tabular-nums" title="Tỷ lệ xuất hiện trong các dàn dự đoán: ${b.votePct.toFixed(0)}%">${b.ball} <span class="text-[10px] text-slate-400">(${b.votePct.toFixed(0)}%)</span></span>`
+              )
+              .join('')}
+          `;
+        }
+      }
+
+      function saveEnsembleTop3ToVault() {
+        const res = ensState.lastResult || computeMasterEnsembleTop3(ensState.gameKey);
+        if (!res || !res.top3Sets.length) return;
+        const P4 = window.VietlottPart4;
+        const batchId = `ENS3-${res.gameKey.toUpperCase()}-${Date.now().toString().slice(-5)}`;
+        const tickets = res.top3Sets.map((item) => ({
+          category: `Hợp Nhất #${item.rank}`,
+          mainBalls: [...item.mainBalls],
+          specialBall: item.specialBall || null,
+          score: Number(item.finalScore.toFixed(1)),
+        }));
+        if (P4 && typeof P4.saveCustomBatchToVault === 'function') {
+          P4.saveCustomBatchToVault({
+            id: batchId,
+            gameKey: res.gameKey,
+            profileLabel: `Hợp Nhất Toàn Hệ Thống (${res.totalTicketsAnalyzed} vé)`,
+            weightsLabel: 'Meta-Consensus Top 3',
+            tickets,
+          });
+          return;
+        }
+        showToast('Không tìm thấy mô-đun Kho Dự Đoán (Phần 4).', 'warning');
+      }
+
+      document.getElementById('ensGameSelect')?.addEventListener('change', (e) => {
+        ensState.gameKey = e.target.value;
+        renderMasterEnsembleUI();
+      });
+      document.getElementById('quantGameSelect')?.addEventListener('change', (e) => {
+        ensState.gameKey = e.target.value;
+        renderMasterEnsembleUI();
+      });
+      document.getElementById('btnRunEnsembleMaster')?.addEventListener('click', () => {
+        renderMasterEnsembleUI();
+        showToast(`Đã hợp nhất toàn bộ dự đoán → 3 bộ số duy nhất cho ${VIETLOTT_RULES[ensState.gameKey].name}!`, 'success');
+      });
+      document.getElementById('btnCopyEnsembleTop3')?.addEventListener('click', () => {
+        const res = ensState.lastResult;
+        if (!res) return;
+        const text = res.top3Sets
+          .map(
+            (s) =>
+              `${res.rule.name} - Bộ Hợp Nhất #${s.rank}: ${s.mainBalls.join('-')}${s.specialBall ? ` | ĐB: ${s.specialBall}` : ''} (Điểm ${s.finalScore.toFixed(1)})`
+          )
+          .join('\n');
+        const ok = copyTextReliable(text);
+        showToast(ok ? 'Đã sao chép 3 Bộ Số Hợp Nhất duy nhất!' : 'Không thể sao chép tự động.', ok ? 'success' : 'warning');
+      });
+      document.getElementById('btnSaveEnsembleToVault')?.addEventListener('click', saveEnsembleTop3ToVault);
+
+      state.extensionHooks.onDataUpdated.push(renderMasterEnsembleUI);
+      window.VietlottEnsemble = { computeMasterEnsembleTop3, renderMasterEnsembleUI };
+
+      renderMasterEnsembleUI();
+      addSyncLog('info', 'Đã kích hoạt chức năng Hợp Nhất Tất Cả Các Dự Đoán → Top 3 Bộ Số Duy Nhất (Meta-Consensus).');
     })();
   </script>
 </body>
